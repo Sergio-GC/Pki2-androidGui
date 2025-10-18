@@ -42,6 +42,10 @@ android {
 dependencies {
     //Compose ViewModel
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.lifecycle.viewmodel.ktx)
+    implementation (libs.androidx.compose.material)
+
     //Network calls
     implementation(libs.retrofit)
     //Json to Kotlin object mapping
