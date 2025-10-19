@@ -1,4 +1,4 @@
-package ch.zemog.ki2.gui.viewmodel
+package ch.zemog.ki2.gui.viewmodel.wdays
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

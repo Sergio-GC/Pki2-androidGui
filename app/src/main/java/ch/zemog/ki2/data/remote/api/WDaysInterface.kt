@@ -7,12 +7,22 @@ import com.google.gson.JsonDeserializer
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.POST
 import java.time.LocalDate
 import java.time.LocalTime
 
 interface WDaysInterface {
     @GET("wdays/wdays")
     suspend fun getNextFewDaysWDays(): List<WDay>
+
+    @GET("wdays/wday/{id}")
+    suspend fun getWDayById(id: Int): WDay
+
+    @POST("wdays/")
+    suspend fun createWDay(wday: WDay): Void
+
+    @POST("wdays/update")
+    suspend fun updateWDay(wday: WDay): Void
 }
 
 private val gson = GsonBuilder()

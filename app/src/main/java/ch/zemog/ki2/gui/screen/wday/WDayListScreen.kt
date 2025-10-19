@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,20 +35,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.zemog.ki2.data.models.WDay
 import ch.zemog.ki2.di.Graph
-import ch.zemog.ki2.gui.viewmodel.WDaysViewModel
-import ch.zemog.ki2.gui.viewmodel.WDaysViewModelFactory
+import ch.zemog.ki2.gui.viewmodel.wdays.WDaysViewModel
+import ch.zemog.ki2.gui.viewmodel.wdays.WDaysViewModelFactory
 import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
-fun WDayListScreen() {
+fun WDayListScreen(
+    onClick: (Int) -> Unit = {}
+) {
     val vm: WDaysViewModel = viewModel(factory = WDaysViewModelFactory{ WDaysViewModel(Graph.wdayRepo) } )
     val state = vm.uiState
 
@@ -111,7 +111,10 @@ fun WDayListScreen() {
                     directions = setOf(DismissDirection.EndToStart, DismissDirection.StartToEnd),
                     dismissThresholds = { FractionalThreshold(0.25f) },
                     dismissContent = {
-                        WDayItem(wday= wday) { }
+                        WDayItem(
+                            wday= wday,
+                            onClick = { onClick(wday.id) }
+                        )
                     }
                 )
             }
@@ -122,7 +125,7 @@ fun WDayListScreen() {
 @Composable
 fun WDayItem(
     wday: WDay,
-    onClick: () -> Unit
+    onClick: (Int) -> Unit
 ){
     val color = Color(0xFFF4F4F5)
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
@@ -133,7 +136,7 @@ fun WDayItem(
             .fillMaxWidth()
             .padding(bottom = 8.dp, start = 8.dp, end = 8.dp)
             .clickable{
-                onClick()
+                onClick
             },
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 10.dp),
         colors = CardDefaults.cardColors().copy(containerColor = Color(0xFFF4F4F5))
@@ -146,16 +149,15 @@ fun WDayItem(
         ){
             // Left corner = arrival hour
             Pill(
-                text = wday.arrival?.format(timeFormatter),
-                color = color
+                text = wday.arrival?.format(timeFormatter)
             )
 
             Spacer(modifier = Modifier.width(8.dp))
 
             // Middle = Date and kid name
             Pill(
-                color = color,
                 modifier = Modifier.weight(1f),
+                onClick = { onClick(wday.id) },
                 content = {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -182,8 +184,7 @@ fun WDayItem(
             // Right corner = departure hour
 
             Pill(
-                text = wday.departure?.format(timeFormatter),
-                color = color
+                text = wday.departure?.format(timeFormatter)
             )
         }
     }
@@ -195,16 +196,14 @@ fun Pill(
     modifier: Modifier = Modifier,
     text: String? = "",
     content: (@Composable () -> Unit)? = null,
-    color: Color
+    onClick: () -> Unit = {}
 ){
     val shape = RoundedCornerShape(999.dp)
 
     Surface(
         modifier = modifier
-            .clip(shape = shape)
-            .background(color = color, shape = shape)
+            .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
-        color = color,
         shape = shape
     ) {
         if(content != null){
