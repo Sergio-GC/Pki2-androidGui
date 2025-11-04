@@ -10,10 +10,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import ch.zemog.ki2.gui.screen.AppNav
+import ch.zemog.ki2.gui.screen.Screen
 import ch.zemog.ki2.gui.screen.wday.WDayListScreen
+import ch.zemog.ki2.gui.widget.TopBar
 import ch.zemog.ki2.ui.theme.Ki2Theme
 
 class MainActivity : ComponentActivity() {
@@ -22,9 +27,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Ki2Theme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    AppNav(modifier = Modifier.padding(innerPadding))
-                }
+                AppNav()
             }
         }
     }

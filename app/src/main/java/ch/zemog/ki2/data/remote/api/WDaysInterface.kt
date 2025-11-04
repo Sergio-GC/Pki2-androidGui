@@ -1,37 +1,107 @@
 package ch.zemog.ki2.data.remote.api
 
+import ch.zemog.ki2.data.models.Kid
+import ch.zemog.ki2.data.models.Price
 import ch.zemog.ki2.data.models.WDay
+import ch.zemog.ki2.data.models.WDayRequest
 import ch.zemog.ki2.data.models.WDayResponse
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonDeserializer
+import com.google.gson.JsonSerializer
+import com.google.gson.TypeAdapter
+import com.google.gson.stream.JsonReader
+import com.google.gson.stream.JsonToken
+import com.google.gson.stream.JsonWriter
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Call
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Headers
 import retrofit2.http.POST
+import retrofit2.http.Path
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 interface WDaysInterface {
     @GET("wdays/wdays")
     suspend fun getNextFewDaysWDays(): List<WDay>
 
     @GET("wdays/wday/{id}")
-    suspend fun getWDayById(id: Int): WDay
+    suspend fun getWDayById(@Path("id") id: Int): WDay
 
-    @POST("wdays/")
-    suspend fun createWDay(wday: WDay): Void
+    @POST("Wdays")
+    @Headers("Content-Type: application/json")
+    suspend fun createWDay(@Body wday: WDay): Void
 
     @POST("wdays/update")
     suspend fun updateWDay(wday: WDay): Void
+
+    @GET("kids")
+    suspend fun getListOfKids(): List<Kid>
+
+    @GET("Price/prices")
+    suspend fun getListOfPrices(): List<Price>
+}
+
+private class LocalDateAdapter: TypeAdapter<LocalDate>(){
+    override fun write(out: JsonWriter, value: LocalDate?){
+        if(value == null)
+            out.nullValue()
+        else
+            out.value(value.toString())
+    }
+
+    override fun read(`in`: JsonReader): LocalDate? {
+        return if(`in`.peek() == JsonToken.NULL){
+            `in`.nextNull()
+            null
+        } else {
+            LocalDate.parse(`in`.nextString())
+        }
+    }
+}
+
+private class LocalTimeAdapter : TypeAdapter<LocalTime>() {
+    private val formatter = DateTimeFormatter.ofPattern("HH:mm:ss")
+
+    override fun write(out: JsonWriter, value: LocalTime?) {
+        if (value == null) {
+            out.nullValue()
+        } else {
+            out.value(value.format(formatter)) // ISO format: HH:mm:ss
+        }
+    }
+
+    override fun read(`in`: JsonReader): LocalTime? {
+        return if (`in`.peek() == com.google.gson.stream.JsonToken.NULL) {
+            `in`.nextNull()
+            null
+        } else {
+            LocalTime.parse(`in`.nextString(), formatter)
+        }
+    }
 }
 
 private val gson = GsonBuilder()
-    .registerTypeAdapter(LocalDate::class.java, JsonDeserializer { j, _, _ -> LocalDate.parse(j.asString) })
-    .registerTypeAdapter(LocalTime::class.java, JsonDeserializer { j, _, _ -> LocalTime.parse(j.asString) })
+    .registerTypeAdapter(LocalDate::class.java, LocalDateAdapter())
+    .registerTypeAdapter(LocalTime::class.java, LocalTimeAdapter())
     .create()
+
+private val loggingInterceptor = HttpLoggingInterceptor().apply {
+    level = HttpLoggingInterceptor.Level.BODY
+}
+
+private val okHttpClient = OkHttpClient.Builder()
+    .addInterceptor(loggingInterceptor)
+    .build()
 
 private val retrofit = Retrofit.Builder()
     .baseUrl("https://kidsapi.zemog.ch/api/")
+    .client(okHttpClient)
     .addConverterFactory(GsonConverterFactory.create(gson))
     .build()
 

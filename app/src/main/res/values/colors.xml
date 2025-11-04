@@ -7,4 +7,8 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="app_bar_color">#DD1E5F</color>
+    <color name="app_add_color">#238636</color>
+    <color name="app_rem_color">#c8433d</color>
+    <color name="app_blue_color">#4779b8</color>
 </resources>

@@ -14,3 +14,7 @@ data class WDay(
     val kid: Kid,
     val price: Price
 )
+
+data class WDayRequest(
+    val wd: WDay
+)

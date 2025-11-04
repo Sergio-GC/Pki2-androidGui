@@ -1,9 +1,6 @@
 package ch.zemog.ki2.gui.screen
 
-import android.R.attr.type
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.navigation.NavArgument
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,15 +10,12 @@ import ch.zemog.ki2.gui.screen.wday.WDayListScreen
 import ch.zemog.ki2.gui.screen.wday.WDaysEditScreen
 
 @Composable
-fun AppNav(
-    modifier: Modifier = Modifier
-){
+fun AppNav(){
     val nav = rememberNavController()
 
     NavHost(
         navController = nav,
-        startDestination = Screen.Home.route,
-        modifier = modifier
+        startDestination = Screen.Home.route
     ) {
         composable(
             route = Screen.Home.route
@@ -36,7 +30,8 @@ fun AppNav(
         ) { navBackStackEntry ->
             val id = navBackStackEntry.arguments!!.getInt("id")
             WDaysEditScreen(
-                id = id
+                id = id,
+                onBackNavClicked = { nav.navigateUp() }
             )
         }
     }

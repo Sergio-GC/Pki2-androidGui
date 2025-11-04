@@ -3,19 +3,20 @@ package ch.zemog.ki2.gui.viewmodel.wdays
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ch.zemog.ki2.data.models.Kid
 import ch.zemog.ki2.data.models.Price
 import ch.zemog.ki2.data.models.WDay
+import ch.zemog.ki2.data.models.WDayRequest
 import ch.zemog.ki2.data.remote.repository.wdays.WDaysRepository
 import ch.zemog.ki2.gui.ui_state.wdays.TimeSlot
 import ch.zemog.ki2.gui.ui_state.wdays.WDayEditUIState
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalTime
-import kotlin.reflect.KFunction
-import kotlin.reflect.KParameter
 
 class WDayEditViewModel(
     private val repo: WDaysRepository
@@ -24,17 +25,41 @@ class WDayEditViewModel(
         private set
 
     fun load(id: Int) = viewModelScope.launch {
-        uiState.copy(id = id, loading = true, error = null)
+        uiState = uiState.copy(id = id, loading = true, error = null)
 
         // If id is 0 --> create else --> edit
         if(id == 0){
-            uiState.copy(loading = false)
+            uiState = uiState.copy(loading = false)
         } else {
-            val response = repo.getWDayById(id)
+            val response: Result<WDay> = repo.getWDayById(id)
 
             response.fold(
-                onSuccess = { uiState.copy(loading = false, error = null, wday = it) },
-                onFailure = { uiState.copy(loading = false, error = it.message) }
+                onSuccess = { wday ->
+                    // Make sure there is always one timeslot
+                    val slots = uiState.slots.toMutableStateList()
+                    if(slots.isEmpty()){
+                        slots.add(TimeSlot())
+                    }
+
+                    // update first slot
+                    val firstSlot = slots.first().copy(
+                        arrival = wday.arrival.toString(),
+                        departure = wday.departure.toString()
+                    )
+                    slots[0] = firstSlot
+
+                    uiState = uiState.copy(
+                        id = wday.id,
+                        date = wday.date.toString(),
+                        kidId = wday.kid.id,
+                        priceId = wday.price.id,
+                        loading = false,
+                        error = null,
+                        wday = wday,
+                        slots = slots
+                    )
+                },
+                onFailure = { uiState = uiState.copy(loading = false, error = it.message) }
             )
         }
     }
@@ -42,49 +67,92 @@ class WDayEditViewModel(
     fun addSlot() = uiState.slots.add(TimeSlot())
     fun removeSlot(index: Int) = if(index in uiState.slots.indices) { uiState.slots.removeAt(index) } else {  }
 
-    fun editWDayProperty(propertyName: String, value: String){
-        uiState.copy(wday = editWDayData(uiState.wday!!, propertyName, value))
+    fun updateDate(date: LocalDate){
+        uiState = uiState.copy(date = date.toString())
+    }
+    fun updateKidId(id: Int){
+        uiState = uiState.copy(kidId = id)
+    }
+
+    fun updatePriceId(id: Int){
+        uiState = uiState.copy(priceId = id)
+    }
+
+    fun updateTime(slotIndex: Int, localTime: LocalTime, isArrival: Boolean){
+        if (slotIndex !in uiState.slots.indices) return
+
+        val slot = uiState.slots[slotIndex]
+        uiState.slots[slotIndex] = if (isArrival) {
+            slot.copy(arrival = localTime.toString())
+        } else {
+            slot.copy(departure = localTime.toString())
+        }
+    }
+
+    fun loadKids(){
+        viewModelScope.launch {
+            repo.getListOfKids().fold(
+                onSuccess = { uiState = uiState.copy(availableKids = it) },
+                onFailure = { uiState = uiState.copy(error = it.message) }
+            )
+        }
+    }
+
+    fun loadPrices(){
+        viewModelScope.launch {
+            repo.getListOfPrices().fold(
+                onSuccess = { uiState = uiState.copy(availablePrices = it) },
+                onFailure = { uiState = uiState.copy(error = it.message) }
+            )
+        }
     }
 
     fun save(onSuccess: () -> Unit){
         viewModelScope.launch {
-            uiState.copy(loading = true, error = null)
-
             if(uiState.date == null){
-                uiState.copy(loading = false, error = "Date is required")
+                uiState = uiState.copy(loading = false, error = "Date is required")
                 return@launch
             }
             if(uiState.priceId == 0 || uiState.priceId == null){
-                uiState.copy(loading = false, error = "Price is required")
+                uiState = uiState.copy(loading = false, error = "Price is required")
                 return@launch
             }
             if(uiState.kidId == 0 || uiState.kidId == null){
-                uiState.copy(loading = false, error = "Kid is required")
+                uiState = uiState.copy(loading = false, error = "Kid is required")
                 return@launch
             }
 
 
             if(uiState.id == 0){
                 val results = uiState.slots.map { wd ->
-                    val kid = Kid(id = uiState.kidId!!, name = "", lastName = "", birthDate = null)
-                    val price = Price(id = uiState.priceId!!, label = "", value = 0f)
+                    val kid = uiState.availableKids.find { kid ->  kid.id == uiState.kidId }
+                    val price = uiState.availablePrices.find { price ->  price.id == uiState.priceId }
+
+                    val wday = WDay(
+                        id = 0,
+                        date = LocalDate.parse(uiState.date!!),
+                        arrival = LocalTime.parse(wd.arrival),
+                        departure = LocalTime.parse(wd.departure),
+                        kid = kid!!,
+                        price = price!!
+                    )
 
                     repo.createWDay(
-                        WDay(
-                            id = 0,
-                            date = LocalDate.parse(uiState.date!!),
-                            arrival = LocalTime.parse(wd.arrival),
-                            departure = LocalTime.parse(wd.departure),
-                            kid = kid,
-                            price = price
-                        )
+                        wday
                     )
                 }
 
                 val ok = results.all { it.isSuccess }
-                uiState.copy(
+                var stringMessage: String? = null
+                if(!ok){
+                    results.forEach {
+                        stringMessage += it.exceptionOrNull()?.message + "\n"
+                    }
+                }
+
+                uiState = uiState.copy(
                     loading = false,
-                    error = if(ok) null else "Some error occurred during the creation :/"
+                    error = stringMessage
                 )
             } else {
                 val ts = uiState.slots.first()
@@ -98,27 +166,14 @@ class WDayEditViewModel(
                 )
 
                 repo.updateWDay(wday).fold(
-                    onSuccess = { uiState.copy( loading = false, error = null ) },
-                    onFailure = { uiState.copy( loading = false, error = it.message ) }
+                    onSuccess = { uiState = uiState.copy( loading = false, error = null ) },
+                    onFailure = { uiState = uiState.copy( loading = false, error = it.message ) }
                 )
             }
 
-            if(uiState.error == null)
-                onSuccess
+            if(uiState.error == null || uiState.error == "")
+                onSuccess()
         }
-    }
-
-    @Suppress("UNCHECKED_CAST")
-    private fun <T: Any> editWDayData(obj: T, propertyName: String, value: String): T {
-        val copyFunction = obj::class.members.first { it.name == "copy" } as KFunction<T>
-        val parameter = copyFunction.parameters.firstOrNull { it.name == propertyName }
-            ?: error("No parameter named $propertyName found")
-
-        val args = mutableMapOf<KParameter, Any?>()
-        args[copyFunction.parameters.first()] = obj
-        args[parameter] = value
-
-        return copyFunction.callBy(args)
     }
 }
 

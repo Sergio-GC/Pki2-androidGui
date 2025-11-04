@@ -2,6 +2,8 @@ package ch.zemog.ki2.gui.ui_state.wdays
 
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import ch.zemog.ki2.data.models.Kid
+import ch.zemog.ki2.data.models.Price
 import ch.zemog.ki2.data.models.WDay
 
 data class TimeSlot(
@@ -17,5 +19,7 @@ data class WDayEditUIState(
     val date: String? = null,
     val slots: SnapshotStateList<TimeSlot> = mutableStateListOf(TimeSlot()),
     val loading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val availableKids: List<Kid> = emptyList(),
+    val availablePrices: List<Price> = emptyList()
 )

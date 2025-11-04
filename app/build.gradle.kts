@@ -50,6 +50,8 @@ dependencies {
     implementation(libs.retrofit)
     //Json to Kotlin object mapping
     implementation(libs.converter.gson)
+    //HTTP logging
+    implementation(libs.okhttp.logging)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
