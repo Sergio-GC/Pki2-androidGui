@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import ch.zemog.ki2.data.remote.repository.wdays.WDaysRepository
 import ch.zemog.ki2.gui.ui_state.wdays.WDaysUIState
 import androidx.lifecycle.viewModelScope
+import ch.zemog.ki2.data.models.WDay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -23,8 +24,8 @@ class WDaysViewModel(
     init { refresh() }
 
     fun refresh() = viewModelScope.launch(dispatcher) {
-        // Patience elements
-        uiState.copy(
+        // Set loading state
+        uiState = uiState.copy(
             loading = true,
             error = null
         )
@@ -34,6 +35,29 @@ class WDaysViewModel(
             onSuccess = { uiState.copy(loading = false, error = null, wDays = it) },
             onFailure = { uiState.copy(loading = false, error = it.message, wDays = emptyList()) }
         )
+    }
+
+    fun deleteWDay(id: Int){
+        viewModelScope.launch {
+            repo.deleteWDayById(id).fold(
+                onSuccess = {
+                    // Remove the deleted item from the UI immediately
+                    uiState = uiState.copy(
+                        wDays = uiState.wDays.filter { it.id != id }
+                    )
+                },
+                onFailure = { uiState = uiState.copy(error = it.message) }
+            )
+        }
+    }
+
+    fun updateTime(wday: WDay, isArrival: Boolean){
+        viewModelScope.launch {
+            repo.updateTime(wday, isArrival).fold(
+                onSuccess = { refresh() },
+                onFailure = { uiState = uiState.copy(error = it.message) }
+            )
+        }
     }
 }
 

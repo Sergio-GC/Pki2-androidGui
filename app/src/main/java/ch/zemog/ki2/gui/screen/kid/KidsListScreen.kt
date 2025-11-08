@@ -1,0 +1,186 @@
+package ch.zemog.ki2.gui.screen.kid
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.DismissDirection
+import androidx.compose.material.DismissValue
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.FloatingActionButton
+import androidx.compose.material.FractionalThreshold
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.SwipeToDismiss
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.rememberDismissState
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import ch.zemog.ki2.R
+import ch.zemog.ki2.data.models.Kid
+import ch.zemog.ki2.di.Graph
+import ch.zemog.ki2.gui.screen.Screen
+import ch.zemog.ki2.gui.screen.wday.WDayItem
+import ch.zemog.ki2.gui.viewmodel.kids.KidsListViewModel
+import ch.zemog.ki2.gui.viewmodel.wdays.WDaysViewModelFactory
+import ch.zemog.ki2.gui.widget.TopBar
+import java.time.format.DateTimeFormatter
+
+@OptIn(ExperimentalMaterialApi::class)
+@Composable
+fun KidsListScreen(
+    onBackNavClicked: () -> Unit = {},
+    onMenuClicked: () -> Unit = {}
+) {
+    val vm: KidsListViewModel = viewModel(factory = WDaysViewModelFactory{ KidsListViewModel(Graph.kidsRepo) } )
+    val state = vm.uiState
+
+    Scaffold(
+        topBar = {
+            TopBar(
+                title = Screen.Kids.title,
+                onBackNavClicked = onBackNavClicked,
+                onMenuClicked = onMenuClicked
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                modifier = Modifier.padding(bottom = 15.dp, end = 15.dp),
+                backgroundColor = colorResource(R.color.app_bar_color),
+                onClick = {  }
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = null,
+                    tint = Color.White
+                )
+            }
+        }
+    ) { innerPadding ->
+        when {
+            state.loading -> Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                CircularProgressIndicator()
+                Text(text = "Loading...")
+            }
+
+            state.error != null -> Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(text = "ERROR: ${state.error}")
+            }
+
+            else -> LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                items(state.kids){ kid ->
+                    // Swipe state
+                    val dismissState = rememberDismissState(
+                        confirmStateChange = {
+                            if(it == DismissValue.DismissedToEnd || it == DismissValue.DismissedToStart){
+                                vm.delete(kid.id)
+                            }
+                            true
+                        }
+                    )
+
+                    SwipeToDismiss(
+                        state = dismissState,
+                        background = {
+                            val isDragging = dismissState.progress.fraction > 0.1f &&
+                                    dismissState.dismissDirection != null
+
+                            val color by animateColorAsState(
+                                if(isDragging) Color.Red else Color.Transparent,
+                                label = ""
+                            )
+
+                            Box(
+                                modifier = Modifier.fillMaxSize()
+                                    .background(color)
+                                    .padding(horizontal = 20.dp),
+                                contentAlignment = Alignment.CenterEnd
+                            ){
+                                Icon(
+                                    imageVector = Icons.Default.Delete,
+                                    contentDescription = null,
+                                    tint = Color.White
+                                )
+                            }
+                        },
+                        directions = setOf(DismissDirection.EndToStart, DismissDirection.StartToEnd),
+                        dismissThresholds = { FractionalThreshold(0.25f) },
+                        dismissContent = {
+                            KidItem(
+                                vm = vm,
+                                kid = kid
+                            )
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun KidItem(
+    vm: KidsListViewModel,
+    kid: Kid
+){
+    val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyy")
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .clickable{
+
+            },
+        elevation = CardDefaults.elevatedCardElevation(defaultElevation = 10.dp),
+        colors = CardDefaults.cardColors().copy(containerColor = Color(0xFFF4F4F5))
+    ){
+        Row(
+            modifier = Modifier
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ){
+            Text(
+                text = kid.name,
+                style = MaterialTheme.typography.h2
+            )
+        }
+    }
+}

@@ -156,13 +156,16 @@ class WDayEditViewModel(
                 )
             } else {
                 val ts = uiState.slots.first()
+                val kid = uiState.availableKids.find { kid ->  kid.id == uiState.kidId }
+                val price = uiState.availablePrices.find { price ->  price.id == uiState.priceId }
+
                 val wday = WDay(
                     id = uiState.id,
                     date = LocalDate.parse(uiState.date!!),
                     arrival = LocalTime.parse(ts.arrival),
                     departure = LocalTime.parse(ts.departure),
-                    kid = Kid(id = uiState.kidId!!, name = "", lastName = "", birthDate = null),
-                    price = Price(id = uiState.priceId!!, label = "", value = 0f)
+                    kid = kid!!,
+                    price = price!!
                 )
 
                 repo.updateWDay(wday).fold(

@@ -1,23 +1,25 @@
 package ch.zemog.ki2.data.remote.repository.wdays
 
-import android.telecom.Call
 import ch.zemog.ki2.data.models.Kid
 import ch.zemog.ki2.data.models.Price
 import ch.zemog.ki2.data.models.WDay
-import ch.zemog.ki2.data.models.WDayRequest
 import ch.zemog.ki2.data.remote.api.WDaysInterface
 
 interface WDaysRepository{
     suspend fun getNextFewDaysWDays(): Result<List<WDay>>
     suspend fun getWDayById(id: Int): Result<WDay>
 
-    suspend fun createWDay(wday: WDay): Result<Void>
+    suspend fun createWDay(wday: WDay): Result<Unit>
 
-    suspend fun updateWDay(wday: WDay): Result<Void>
+    suspend fun updateWDay(wday: WDay): Result<Unit>
 
     suspend fun getListOfKids(): Result<List<Kid>>
 
     suspend fun getListOfPrices(): Result<List<Price>>
+
+    suspend fun deleteWDayById(id: Int): Result<Unit>
+
+    suspend fun updateTime(wday: WDay, isArrival: Boolean): Result<Unit>
 }
 
 class WDaysRepositoryImpl(
@@ -31,11 +33,11 @@ class WDaysRepositoryImpl(
         return runCatching { api.getWDayById(id) }
     }
 
-    override suspend fun createWDay(wday: WDay): Result<Void> {
+    override suspend fun createWDay(wday: WDay): Result<Unit> {
         return runCatching { api.createWDay(wday) }
     }
 
-    override suspend fun updateWDay(wday: WDay): Result<Void>{
+    override suspend fun updateWDay(wday: WDay): Result<Unit>{
         return runCatching { api.updateWDay(wday) }
     }
 
@@ -45,5 +47,13 @@ class WDaysRepositoryImpl(
 
     override suspend fun getListOfPrices(): Result<List<Price>> {
         return runCatching { api.getListOfPrices() }
+    }
+
+    override suspend fun deleteWDayById(id: Int): Result<Unit> {
+        return runCatching { api.deleteWDayById(id) }
+    }
+
+    override suspend fun updateTime(wday: WDay, isArrival: Boolean): Result<Unit> {
+        return runCatching { api.updateTime(wday, isArrival) }
     }
 }

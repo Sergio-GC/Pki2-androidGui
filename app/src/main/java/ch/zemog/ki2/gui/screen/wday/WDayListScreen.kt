@@ -3,6 +3,7 @@ package ch.zemog.ki2.gui.screen.wday
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,14 +56,16 @@ import ch.zemog.ki2.R
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun WDayListScreen(
-    onClick: (Int) -> Unit = {}
+    onClick: (Int) -> Unit = {},
+    onMenuClicked: () -> Unit = {}
 ) {
     val vm: WDaysViewModel = viewModel(factory = WDaysViewModelFactory{ WDaysViewModel(Graph.wdayRepo) } )
     val state = vm.uiState
 
     Scaffold(
         topBar = { TopBar(
-            title = Screen.Home.title
+            title = Screen.Home.title,
+            onMenuClicked = onMenuClicked
         ) },
         floatingActionButton = {
             FloatingActionButton(
@@ -105,7 +108,7 @@ fun WDayListScreen(
                     val dismissState = rememberDismissState(
                         confirmStateChange = {
                             if(it == DismissValue.DismissedToEnd || it == DismissValue.DismissedToStart){
-                                // For now do nothing, later on it will do some things :)
+                                vm.deleteWDay(wday.id)
                             }
                             true
                         }
@@ -114,11 +117,11 @@ fun WDayListScreen(
                     SwipeToDismiss(
                         state = dismissState,
                         background = {
-                            val isDragging = dismissState.progress.fraction > 0f
-                            val isToStart = dismissState.dismissDirection == DismissDirection.EndToStart
+                            val isDragging = dismissState.progress.fraction > 0.1f &&
+                                           dismissState.dismissDirection != null
 
                             val color by animateColorAsState(
-                                if(isDragging && isToStart) Color.Red else Color.Transparent,
+                                if(isDragging) Color.Red else Color.Transparent,
                                 label = ""
                             )
 
@@ -140,7 +143,8 @@ fun WDayListScreen(
                         dismissContent = {
                             WDayItem(
                                 wday= wday,
-                                onClick = { onClick(wday.id) }
+                                onClick = { onClick(wday.id) },
+                                vm = vm
                             )
                         }
                     )
@@ -153,9 +157,9 @@ fun WDayListScreen(
 @Composable
 fun WDayItem(
     wday: WDay,
-    onClick: (Int) -> Unit
+    onClick: (Int) -> Unit,
+    vm: WDaysViewModel
 ){
-    val color = Color(0xFFF4F4F5)
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
     val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyy")
 
@@ -169,7 +173,6 @@ fun WDayItem(
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 10.dp),
         colors = CardDefaults.cardColors().copy(containerColor = Color(0xFFF4F4F5))
     ){
-
         Row(
             modifier = Modifier
                 .padding(12.dp),
@@ -177,7 +180,8 @@ fun WDayItem(
         ){
             // Left corner = arrival hour
             Pill(
-                text = wday.arrival?.format(timeFormatter)
+                text = wday.arrival?.format(timeFormatter),
+                onLongClick = { vm.updateTime(wday, true) }
             )
 
             Spacer(modifier = Modifier.width(8.dp))
@@ -212,7 +216,8 @@ fun WDayItem(
             // Right corner = departure hour
 
             Pill(
-                text = wday.departure?.format(timeFormatter)
+                text = wday.departure?.format(timeFormatter),
+                onLongClick = { vm.updateTime(wday, false) }
             )
         }
     }
@@ -224,15 +229,20 @@ fun Pill(
     modifier: Modifier = Modifier,
     text: String? = "",
     content: (@Composable () -> Unit)? = null,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {}
 ){
     val shape = RoundedCornerShape(999.dp)
 
     Surface(
         modifier = modifier
-            .clickable(onClick = onClick)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            )
             .padding(horizontal = 14.dp, vertical = 10.dp),
-        shape = shape
+        shape = shape,
+        color = Color(0xFFF4F4F5)
     ) {
         if(content != null){
             content()

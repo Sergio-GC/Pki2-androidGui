@@ -18,10 +18,13 @@ import retrofit2.Call
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -33,12 +36,23 @@ interface WDaysInterface {
     @GET("wdays/wday/{id}")
     suspend fun getWDayById(@Path("id") id: Int): WDay
 
+    @DELETE("wdays/delete/{id}")
+    suspend fun deleteWDayById(@Path("id") id: Int): Unit
+
     @POST("Wdays")
     @Headers("Content-Type: application/json")
-    suspend fun createWDay(@Body wday: WDay): Void
+    suspend fun createWDay(@Body wday: WDay): Unit
 
-    @POST("wdays/update")
-    suspend fun updateWDay(wday: WDay): Void
+    @POST("wdays/updateTime")
+    @Headers("Content-Type: application/json")
+    suspend fun updateTime(
+        @Body wday: WDay,
+        @Query("IsArrival") isArrival: Boolean
+    ): Unit
+
+    @PUT("wdays")
+    @Headers("Content-Type: application/json")
+    suspend fun updateWDay(@Body wday: WDay): Unit
 
     @GET("kids")
     suspend fun getListOfKids(): List<Kid>
@@ -81,7 +95,7 @@ private class LocalTimeAdapter : TypeAdapter<LocalTime>() {
             `in`.nextNull()
             null
         } else {
-            LocalTime.parse(`in`.nextString(), formatter)
+            LocalTime.parse(`in`.nextString())
         }
     }
 }

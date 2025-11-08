@@ -1,0 +1,65 @@
+package ch.zemog.ki2.data.remote.api
+
+import ch.zemog.ki2.data.models.Kid
+import com.google.gson.GsonBuilder
+import com.google.gson.TypeAdapter
+import com.google.gson.stream.JsonReader
+import com.google.gson.stream.JsonToken
+import com.google.gson.stream.JsonWriter
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.DELETE
+import retrofit2.http.GET
+import retrofit2.http.Path
+import java.time.LocalDate
+
+interface KidsInterface {
+    @GET("kids")
+    suspend fun GetKids(): List<Kid>
+
+    @GET("Kids/{id}")
+    suspend fun GetKidById(@Path("id") id: Int): Kid
+
+    @DELETE("delete/{id}")
+    suspend fun DeleteKidById(@Path("id") id: Int)
+}
+
+private class KidsLocalDateAdapter: TypeAdapter<LocalDate>(){
+    override fun write(out: JsonWriter, value: LocalDate?){
+        if(value == null)
+            out.nullValue()
+        else
+            out.value(value.toString())
+    }
+
+    override fun read(`in`: JsonReader): LocalDate? {
+        return if(`in`.peek() == JsonToken.NULL){
+            `in`.nextNull()
+            null
+        } else {
+            LocalDate.parse(`in`.nextString())
+        }
+    }
+}
+
+private val gson = GsonBuilder()
+    .registerTypeAdapter(LocalDate::class.java, KidsLocalDateAdapter())
+    .create()
+
+private val loggingInterceptor = HttpLoggingInterceptor().apply {
+    level = HttpLoggingInterceptor.Level.BODY
+}
+
+private val okHttpClient = OkHttpClient.Builder()
+    .addInterceptor(loggingInterceptor)
+    .build()
+
+private val retrofit = Retrofit.Builder()
+    .baseUrl("https://kidsapi.zemog.ch/api/")
+    .client(okHttpClient)
+    .addConverterFactory(GsonConverterFactory.create(gson))
+    .build()
+
+val KidsService: KidsInterface = retrofit.create(KidsInterface::class.java)
