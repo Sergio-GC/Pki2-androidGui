@@ -10,20 +10,40 @@ import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Headers
+import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
+import retrofit2.http.Query
 import java.time.LocalDate
 
 interface KidsInterface {
     @GET("kids")
     suspend fun GetKids(): List<Kid>
 
-    @GET("Kids/{id}")
+    @GET("Kids/kid/{id}")
     suspend fun GetKidById(@Path("id") id: Int): Kid
 
-    @DELETE("delete/{id}")
-    suspend fun DeleteKidById(@Path("id") id: Int)
+    @DELETE("Kids/delete/{id}")
+    suspend fun DeleteKidById(
+        @Path("id") id: Int,
+        @Query("siblings") siblings: Boolean = false
+    )
+
+    @POST("Kids")
+    @Headers("Content-Type: application/json")
+    suspend fun CreateKid(@Body kid: Kid)
+
+    @PUT("Kids")
+    @Headers("Content-Type: application/json")
+    suspend fun UpdateKid(@Body kid: Kid)
+
+    @PUT("Kids/updateSiblings")
+    @Headers("Content-Type: application/json")
+    suspend fun UpdateSiblings(@Body ids: List<Int>)
 }
 
 private class KidsLocalDateAdapter: TypeAdapter<LocalDate>(){

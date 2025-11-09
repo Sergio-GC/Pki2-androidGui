@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import ch.zemog.ki2.gui.screen.kid.KidEditScreen
 
 @Composable
 fun AppNav(){
@@ -81,9 +82,7 @@ fun AppNav(){
                 WDaysEditScreen(
                     id = id,
                     onBackNavClicked = {
-                        nav.navigate(Screen.Home.route) {
-                            popUpTo(Screen.Home.route) { inclusive = true }
-                        }
+                        nav.popBackStack()
                     }
                 )
             }
@@ -92,10 +91,13 @@ fun AppNav(){
             ) {
                 KidsListScreen(
                     onBackNavClicked = {
-                        nav.navigate(Screen.Home.route)
+                        nav.popBackStack()
                     },
                     onMenuClicked = {
                         scope.launch { drawerState.open() }
+                    },
+                    onClick = { id ->
+                        nav.navigate("${Screen.EditKid.route}/$id")
                     }
                 )
             }
@@ -104,7 +106,23 @@ fun AppNav(){
             ) {
                 PricesListScreen(
                     onBackNavClicked = {
-                        nav.navigate(Screen.Home.route)
+                        nav.popBackStack()
+                    },
+                    onMenuClicked = {
+                        scope.launch { drawerState.open() }
+                    }
+                )
+            }
+
+            composable(
+                route = "${Screen.EditKid.route}/{id}",
+                arguments = listOf(navArgument("id") { type = NavType.IntType})
+            ) { navBackStackEntry ->
+                val id = navBackStackEntry.arguments!!.getInt("id")
+                KidEditScreen(
+                    id = id,
+                    onBackNavClicked = {
+                        nav.popBackStack()
                     },
                     onMenuClicked = {
                         scope.launch { drawerState.open() }

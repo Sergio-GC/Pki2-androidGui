@@ -51,7 +51,8 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun KidsListScreen(
     onBackNavClicked: () -> Unit = {},
-    onMenuClicked: () -> Unit = {}
+    onMenuClicked: () -> Unit = {},
+    onClick: (Int) -> Unit
 ) {
     val vm: KidsListViewModel = viewModel(factory = WDaysViewModelFactory{ KidsListViewModel(Graph.kidsRepo) } )
     val state = vm.uiState
@@ -68,7 +69,7 @@ fun KidsListScreen(
             FloatingActionButton(
                 modifier = Modifier.padding(bottom = 15.dp, end = 15.dp),
                 backgroundColor = colorResource(R.color.app_bar_color),
-                onClick = {  }
+                onClick = { onClick(0) }
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
@@ -144,7 +145,8 @@ fun KidsListScreen(
                         dismissContent = {
                             KidItem(
                                 vm = vm,
-                                kid = kid
+                                kid = kid,
+                                onClick = onClick
                             )
                         }
                     )
@@ -157,17 +159,14 @@ fun KidsListScreen(
 @Composable
 fun KidItem(
     vm: KidsListViewModel,
-    kid: Kid
+    kid: Kid,
+    onClick: (Int) -> Unit
 ){
-    val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyy")
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 4.dp)
-            .clickable{
-
-            },
+            .clickable(onClick = { onClick(kid.id) }),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 10.dp),
         colors = CardDefaults.cardColors().copy(containerColor = Color(0xFFF4F4F5))
     ){
