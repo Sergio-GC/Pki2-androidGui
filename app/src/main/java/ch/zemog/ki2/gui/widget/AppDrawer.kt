@@ -1,20 +1,25 @@
 package ch.zemog.ki2.gui.widget
 
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +34,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.os.LocaleListCompat
 import ch.zemog.ki2.R
 import ch.zemog.ki2.gui.screen.Screen
 
@@ -38,6 +46,18 @@ data class DrawerMenuItem(
     val route: String,
     val icon: ImageVector
 )
+
+data class LanguageOption(
+    val code: String,
+    val flagResId: Int,
+    val label: String
+)
+
+enum class Language(val code: String, val displayName: String, val flag: String) {
+    ENGLISH("en", "English", "🇺🇸"),
+    SPANISH("es", "Español", "🇪🇸"),
+    FRENCH("fr", "Français", "🇨🇭")
+}
 
 @Composable
 fun AppDrawerContent(
@@ -133,7 +153,83 @@ fun AppDrawerContent(
                         )
                     )
                 }
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                // Language selector
+                HorizontalDivider()
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.language_selector_title),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Language.entries.forEach { language ->
+                            LanguageButton(
+                                language = language,
+                                isSelected = AppCompatDelegate.getApplicationLocales().get(0)?.language == language.code,
+                                onClick = {
+                                    val localeList = LocaleListCompat.forLanguageTags(language.code)
+                                    AppCompatDelegate.setApplicationLocales(localeList)
+                                }
+                            )
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+fun LanguageButton(
+    language: Language,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.clickable(onClick = onClick)
+    ) {
+        Box(
+            modifier = Modifier
+                .padding(4.dp)
+                .size(50.dp)
+                .clip(CircleShape)
+                .background(
+                    if (isSelected) {
+                        colorResource(R.color.app_bar_color).copy(alpha = 0.2f)
+                    } else {
+                        Color.LightGray.copy(alpha = 0.2f)
+                    }
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = language.flag,
+                fontSize = 28.sp,
+                textAlign = TextAlign.Center
+            )
+        }
+        Text(
+            modifier = Modifier.padding(top = 4.dp),
+            text = language.displayName,
+            style = MaterialTheme.typography.bodySmall,
+            fontSize = 10.sp,
+            color = if (isSelected) colorResource(R.color.app_bar_color) else Color.DarkGray,
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+        )
     }
 }

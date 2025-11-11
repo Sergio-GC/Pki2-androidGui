@@ -41,4 +41,7 @@
     <!-- Date Formats -->
     <string name="date_format_full">EEEE, d \'de\' MMMM \'de\' yyyy</string>
     <string name="date_format_short">dd/MM/yyyy</string>
+
+    <!-- Language Selector -->
+    <string name="language_selector_title">Idioma</string>
 </resources>
