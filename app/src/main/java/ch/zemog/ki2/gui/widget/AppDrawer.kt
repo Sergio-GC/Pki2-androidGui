@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ch.zemog.ki2.R
@@ -46,17 +47,17 @@ fun AppDrawerContent(
 ) {
     val menuItems = listOf(
         DrawerMenuItem(
-            title = Screen.Home.title,
+            title = stringResource(Screen.Home.titleResId),
             route = Screen.Home.route,
             icon = Icons.Default.Home
         ),
         DrawerMenuItem(
-            title = Screen.Kids.title,
+            title = stringResource(Screen.Kids.titleResId),
             route = Screen.Kids.route,
             icon = Icons.Default.Face
         ),
         DrawerMenuItem(
-            title = Screen.Prices.title,
+            title = stringResource(Screen.Prices.titleResId),
             route = Screen.Prices.route,
             icon = Icons.Default.Create
         )

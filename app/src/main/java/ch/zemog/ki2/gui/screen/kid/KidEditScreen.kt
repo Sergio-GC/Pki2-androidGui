@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -66,7 +67,12 @@ fun KidEditScreen(
         viewModel.load(id)
     }
 
-    val title = if(id == 0) {"Create ${Screen.EditKid.title}"} else { "Edit ${Screen.EditKid.title}" }
+    val screenName = stringResource(Screen.EditKid.titleResId)
+    val title = if(id == 0) {
+        stringResource(R.string.screen_create, screenName)
+    } else {
+        stringResource(R.string.screen_edit, screenName)
+    }
 
     Scaffold(
         topBar = {
@@ -158,8 +164,8 @@ fun KidEditForm(
                 modifier = Modifier.weight(1f),
                 initialValue = state.name,
                 onValueChange = { viewModel.updateName(it) },
-                placeholder = { Text(text = "First name") },
-                label = { Text(text = "First name") }
+                placeholder = { Text(text = stringResource(R.string.kid_first_name)) },
+                label = { Text(text = stringResource(R.string.kid_first_name)) }
             )
 
             Spacer(modifier = Modifier.width(8.dp))
@@ -168,8 +174,8 @@ fun KidEditForm(
                 modifier = Modifier.weight(1f),
                 initialValue = state.lastName ?: "",
                 onValueChange = { viewModel.updateLastname(it) },
-                placeholder = { Text(text = "Last name") },
-                label = { Text(text = "Last name") }
+                placeholder = { Text(text = stringResource(R.string.kid_last_name)) },
+                label = { Text(text = stringResource(R.string.kid_last_name)) }
             )
         }
 
@@ -192,7 +198,7 @@ fun KidEditForm(
                     .clickable(onClick = { datePickerVisibility.value = true }),
                 initialValue = birthdate.value.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString(),
                 readonly = true,
-                label = { Text(text = "Birthdate") }
+                label = { Text(text = stringResource(R.string.kid_birthdate)) }
             )
 
             Spacer(modifier = Modifier.width(8.dp))
@@ -202,7 +208,7 @@ fun KidEditForm(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.DateRange,
-                    contentDescription = "Pick a date"
+                    contentDescription = stringResource(R.string.wday_pick_date)
                 )
             }
         }
@@ -214,7 +220,7 @@ fun KidEditForm(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = "Siblings", style = TextStyle(fontSize = 20.sp))
+            Text(text = stringResource(R.string.kid_siblings), style = TextStyle(fontSize = 20.sp))
 
             Spacer(modifier = Modifier.width(16.dp))
 
@@ -246,7 +252,7 @@ fun KidEditForm(
                 }
 
                 Ki2DropdownSelector(
-                    defaultLabel = "Select a sibling",
+                    defaultLabel = stringResource(R.string.kid_select_sibling),
                     values = kidsMap,
                     selectedId = relationship.toKidId.takeIf { it != -1 },
                     onSelected = { selectedKidId ->

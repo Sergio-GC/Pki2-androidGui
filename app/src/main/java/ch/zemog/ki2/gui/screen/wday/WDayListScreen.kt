@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
@@ -82,7 +83,7 @@ fun WDayListScreen(
 
     Scaffold(
         topBar = { TopBar(
-            title = Screen.Home.title,
+            title = stringResource(Screen.Home.titleResId),
             onMenuClicked = onMenuClicked
         ) },
         floatingActionButton = {
@@ -106,7 +107,7 @@ fun WDayListScreen(
                 verticalArrangement = Arrangement.Center
             ) {
                 CircularProgressIndicator()
-                Text(text = "Loading...")
+                Text(text = stringResource(ch.zemog.ki2.R.string.loading))
             }
 
             state.error != null -> Column(

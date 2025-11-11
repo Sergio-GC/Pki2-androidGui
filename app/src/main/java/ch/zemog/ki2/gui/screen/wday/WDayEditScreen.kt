@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.zemog.ki2.R
@@ -67,7 +68,7 @@ fun WDaysEditScreen(
         vm.loadPrices()
     }
 
-    val title = if(id == 0) "Create ${Screen.EditWDay.title}" else "Edit ${Screen.EditWDay.title}"
+    val title = if(id == 0) "Create ${stringResource(Screen.EditWDay.titleResId)}" else "Edit ${stringResource(Screen.EditWDay.titleResId)}"
 
     Scaffold(
         topBar = { TopBar(

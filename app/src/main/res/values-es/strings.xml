@@ -1,0 +1,44 @@
+<resources>
+    <string name="app_name">Ki2</string>
+
+    <!-- Screen Titles -->
+    <string name="screen_home">Inicio</string>
+    <string name="screen_kids">Niños</string>
+    <string name="screen_prices">Precios</string>
+    <string name="screen_wday">Día de Trabajo</string>
+    <string name="screen_kid">Niño</string>
+    <string name="screen_create">Crear %s</string>
+    <string name="screen_edit">Editar %s</string>
+
+    <!-- Common Actions -->
+    <string name="action_create">Crear</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_add">Añadir</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_confirm">Confirmar</string>
+
+    <!-- Kid Fields -->
+    <string name="kid_first_name">Nombre</string>
+    <string name="kid_last_name">Apellido</string>
+    <string name="kid_birthdate">Fecha de nacimiento</string>
+    <string name="kid_siblings">Hermanos</string>
+    <string name="kid_select_sibling">Selecciona un hermano</string>
+    <string name="kid_add_sibling">Añadir un nuevo hermano</string>
+
+    <!-- WDay Fields -->
+    <string name="wday_date">Fecha</string>
+    <string name="wday_pick_date">Elige una fecha</string>
+    <string name="wday_select_kid">Por favor selecciona un niño</string>
+    <string name="wday_select_price">Selecciona un precio</string>
+    <string name="wday_arrival">Llegada</string>
+    <string name="wday_departure">Salida</string>
+
+    <!-- Common Messages -->
+    <string name="loading">Cargando…</string>
+    <string name="error_prefix">ERROR: %s</string>
+
+    <!-- Date Formats -->
+    <string name="date_format_full">EEEE, d \'de\' MMMM \'de\' yyyy</string>
+    <string name="date_format_short">dd/MM/yyyy</string>
+</resources>

@@ -39,6 +39,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.zemog.ki2.R
@@ -78,7 +79,7 @@ fun KidsListScreen(
     Scaffold(
         topBar = {
             TopBar(
-                title = Screen.Kids.title,
+                title = stringResource(Screen.Kids.titleResId),
                 onBackNavClicked = onBackNavClicked,
                 onMenuClicked = onMenuClicked
             )

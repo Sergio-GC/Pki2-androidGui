@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ch.zemog.ki2.R
 import ch.zemog.ki2.gui.screen.Screen
@@ -31,7 +32,7 @@ fun TopBar(
 ){
     // Navigation icon composable to make it hidden when needed
     val navigationIcon: @Composable (() -> Unit) = {
-        if(!title.equals(Screen.Home.title, true)){
+        if(!title.equals(stringResource(Screen.Home.titleResId), true)){
             IconButton(onClick = {
                 onBackNavClicked()
             }) {
