@@ -9,10 +9,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun Ki2DropdownSelector(
+    modifier: Modifier = Modifier,
     defaultLabel: String,
     values: Map<Int, String>,
     selectedId: Int?,
@@ -22,13 +24,13 @@ fun Ki2DropdownSelector(
     val text = values[selectedId] ?: defaultLabel
 
     ExposedDropdownMenuBox(
+        modifier = modifier,
         expanded = expanded.value,
         onExpandedChange = { expanded.value = it }
     ) {
-        OutlinedTextField(
-            value = text,
-            onValueChange = { },
-            readOnly = true,
+        Ki2OutlinedTextField(
+            initialValue = text,
+            readonly = true,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded.value) }
         )
 

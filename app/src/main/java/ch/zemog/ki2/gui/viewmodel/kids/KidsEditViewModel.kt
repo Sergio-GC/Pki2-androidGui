@@ -19,6 +19,8 @@ class KidsEditViewModel(
         private set
 
     fun load(id: Int){
+        uiState = uiState.copy(kidId = id)
+
         if(id == 0){
             uiState = uiState.copy(kid = Kid(
                 id = 0,
@@ -100,7 +102,7 @@ class KidsEditViewModel(
         }
     }
 
-    fun save(){
+    fun save(onSuccess: () -> Unit = {}){
         val newKid = Kid(
             id = uiState.kidId,
             name = uiState.name,
@@ -138,6 +140,11 @@ class KidsEditViewModel(
                         )
                     }
                 }
+
+                // Call success callback if no error
+                if(uiState.error == null){
+                    onSuccess()
+                }
             }
         } else {
             // Updating an existing kid
@@ -167,6 +174,11 @@ class KidsEditViewModel(
                     loading = false,
                     error = errorMessage
                 )
+
+                // Call success callback if no error
+                if(ok){
+                    onSuccess()
+                }
             }
         }
     }

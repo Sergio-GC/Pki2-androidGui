@@ -36,8 +36,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
@@ -61,6 +65,20 @@ fun WDayListScreen(
 ) {
     val vm: WDaysViewModel = viewModel(factory = WDaysViewModelFactory{ WDaysViewModel(Graph.wdayRepo) } )
     val state = vm.uiState
+
+    // Refresh data when screen becomes visible
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                vm.refresh()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     Scaffold(
         topBar = { TopBar(
@@ -99,59 +117,108 @@ fun WDayListScreen(
                 Text(text = "ERROR: ${state.error}")
             }
 
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                items(state.wDays){ wday ->
-                    // Swipe state
-                    val dismissState = rememberDismissState(
-                        confirmStateChange = {
-                            if(it == DismissValue.DismissedToEnd || it == DismissValue.DismissedToStart){
-                                vm.deleteWDay(wday.id)
-                            }
-                            true
-                        }
-                    )
+            else -> {
+                // Group wdays by date
+                val groupedWDays = state.wDays.groupBy { it.date }
+                    .toSortedMap()
 
-                    SwipeToDismiss(
-                        state = dismissState,
-                        background = {
-                            val isDragging = dismissState.progress.fraction > 0.1f &&
-                                           dismissState.dismissDirection != null
-
-                            val color by animateColorAsState(
-                                if(isDragging) Color.Red else Color.Transparent,
-                                label = ""
-                            )
-
-                            Box(
-                                modifier = Modifier.fillMaxSize()
-                                    .background(color)
-                                    .padding(horizontal = 20.dp),
-                                contentAlignment = Alignment.CenterEnd
-                            ){
-                                Icon(
-                                    imageVector = Icons.Default.Delete,
-                                    contentDescription = null,
-                                    tint = Color.White
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize().padding(innerPadding),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    groupedWDays.forEach { (date, wdays) ->
+                        // Date header
+                        item(key = "header_$date") {
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                color = colorResource(R.color.app_bar_color),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text(
+                                    text = date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy")),
+                                    modifier = Modifier.padding(12.dp),
+                                    style = MaterialTheme.typography.h6,
+                                    color = Color(0xFFF8F4EC),//Color.White,
+                                    fontWeight = FontWeight.Bold
                                 )
                             }
-                        },
-                        directions = setOf(DismissDirection.EndToStart, DismissDirection.StartToEnd),
-                        dismissThresholds = { FractionalThreshold(0.25f) },
-                        dismissContent = {
-                            WDayItem(
-                                wday= wday,
+                        }
+
+                        // WDays for this date
+                        items(
+                            items = wdays,
+                            key = { wday -> wday.id }
+                        ) { wday ->
+                            SwipeableDismissWDayItem(
+                                wday = wday,
                                 onClick = { onClick(wday.id) },
                                 vm = vm
                             )
                         }
-                    )
+
+                        // Spacer between date groups
+                        item(key = "spacer_$date") {
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
+                    }
                 }
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterialApi::class)
+@Composable
+fun SwipeableDismissWDayItem(
+    wday: WDay,
+    onClick: (Int) -> Unit,
+    vm: WDaysViewModel
+) {
+    val dismissState = rememberDismissState(
+        confirmStateChange = {
+            if(it == DismissValue.DismissedToEnd || it == DismissValue.DismissedToStart){
+                vm.deleteWDay(wday.id)
+            }
+            true
+        }
+    )
+
+    SwipeToDismiss(
+        state = dismissState,
+        background = {
+            val isDragging = dismissState.progress.fraction > 0.1f &&
+                    dismissState.dismissDirection != null
+
+            val color by animateColorAsState(
+                if(isDragging) Color.Red else Color.Transparent,
+                label = ""
+            )
+
+            Box(
+                modifier = Modifier.fillMaxSize()
+                    .background(color)
+                    .padding(horizontal = 20.dp),
+                contentAlignment = Alignment.CenterEnd
+            ){
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = null,
+                    tint = Color.White
+                )
+            }
+        },
+        directions = setOf(DismissDirection.EndToStart, DismissDirection.StartToEnd),
+        dismissThresholds = { FractionalThreshold(0.25f) },
+        dismissContent = {
+            WDayItem(
+                wday= wday,
+                onClick = { onClick(wday.id) },
+                vm = vm
+            )
+        }
+    )
 }
 
 @Composable

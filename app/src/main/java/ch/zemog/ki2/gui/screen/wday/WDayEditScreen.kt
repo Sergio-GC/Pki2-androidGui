@@ -2,6 +2,7 @@ package ch.zemog.ki2.gui.screen.wday
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,6 +43,8 @@ import ch.zemog.ki2.gui.viewmodel.wdays.WDayEditViewModel
 import ch.zemog.ki2.gui.viewmodel.wdays.WDaysViewModelFactory
 import ch.zemog.ki2.gui.widget.Ki2DatePicker
 import ch.zemog.ki2.gui.widget.Ki2DropdownSelector
+import ch.zemog.ki2.gui.widget.Ki2IconButton
+import ch.zemog.ki2.gui.widget.Ki2OutlinedTextField
 import ch.zemog.ki2.gui.widget.Ki2TimePicker
 import ch.zemog.ki2.gui.widget.TopBar
 import java.time.LocalDate
@@ -117,7 +121,7 @@ fun WDayForm(
     vm: WDayEditViewModel
 ){
     val datePickerVisibility = remember { mutableStateOf(false) }
-    val selectedDate = remember { mutableStateOf(LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toLocalDate() )}
+    val selectedDate = remember { mutableStateOf(LocalDate.now() )}
 
     // Update the date picker when the wday finished loading
     LaunchedEffect(state.wday?.date) {
@@ -143,13 +147,10 @@ fun WDayForm(
                     vm.updateDate(selectedDate.value as LocalDate)
                 }
             )
-            OutlinedTextField(
-                modifier = Modifier
-                    .width(300.dp)
-                    .clickable(onClick = { datePickerVisibility.value = true }),
-                value = selectedDate.value.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString(),
-                onValueChange = { },
-                readOnly = true
+            Ki2OutlinedTextField(
+                modifier = Modifier.width(200.dp).clickable(onClick = { datePickerVisibility.value = true }),
+                initialValue = selectedDate.value.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString(),
+                readonly = true
             )
 
             Spacer(modifier = Modifier.width(8.dp))
@@ -171,8 +172,9 @@ fun WDayForm(
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             Ki2DropdownSelector(
+                modifier = Modifier.weight(1f),
                 defaultLabel = "Please select a kiddo",
-                values = state.availableKids.associate { kid -> kid.id to kid.name },
+                values = state.availableKids.filter { kid ->  !kid.isDeleted }.associate { kid -> kid.id to kid.name },
                 selectedId = state.kidId,
                 onSelected = { vm.updateKidId(it) }
             )
@@ -180,8 +182,9 @@ fun WDayForm(
             Spacer(modifier = Modifier.width(16.dp))
 
             Ki2DropdownSelector(
+                modifier = Modifier.weight(1f),
                 defaultLabel = "Please select a price",
-                values = state.availablePrices.associate { price -> price.id to price.label },
+                values = state.availablePrices.filter { price ->  !price.isDeleted }.associate { price -> price.id to price.label },
                 selectedId = state.priceId,
                 onSelected = { vm.updatePriceId(it) }
             )
@@ -267,36 +270,18 @@ fun TimeSlotRow(
         Spacer(modifier = Modifier.width(16.dp))
 
         when {
-            showAddButton -> IconButton(
-                onClick = onAdd,
-                colors = IconButtonColors(
-                    containerColor = colorResource(R.color.app_add_color),
-                    contentColor = Color.White,
-                    disabledContainerColor = Color.Gray,
-                    disabledContentColor = Color.Black
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Add,
-                    tint = Color.White,
-                    contentDescription = "Add time slot"
-                )
-            }
-            showDeleteButton -> IconButton(
-                onClick = onDelete,
-                colors = IconButtonColors(
-                    containerColor = colorResource(R.color.app_rem_color),
-                    contentColor = Color.White,
-                    disabledContainerColor = Color.Gray,
-                    disabledContentColor = Color.Black
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Delete,
-                    tint = Color.White,
-                    contentDescription = "Delete time slot"
-                )
-            }
+            showAddButton -> Ki2IconButton(
+                buttonColor = colorResource(R.color.app_add_color),
+                contentColor = Color.White,
+                icon = Icons.Rounded.Add,
+                onClick = onAdd
+            )
+            showDeleteButton -> Ki2IconButton(
+                buttonColor = colorResource(R.color.app_rem_color),
+                contentColor = Color.White,
+                icon = Icons.Rounded.Delete,
+                onClick = onDelete
+            )
         }
     }
 }

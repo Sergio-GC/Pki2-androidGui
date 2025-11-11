@@ -30,8 +30,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
@@ -56,6 +60,20 @@ fun KidsListScreen(
 ) {
     val vm: KidsListViewModel = viewModel(factory = WDaysViewModelFactory{ KidsListViewModel(Graph.kidsRepo) } )
     val state = vm.uiState
+
+    // Refresh data when screen becomes visible
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                vm.refresh()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -105,7 +123,10 @@ fun KidsListScreen(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                items(state.kids){ kid ->
+                items(
+                    items = state.kids,
+                    key = { kid -> kid.id }
+                ) { kid ->
                     // Swipe state
                     val dismissState = rememberDismissState(
                         confirmStateChange = {

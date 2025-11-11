@@ -29,7 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.zemog.ki2.R
 import ch.zemog.ki2.data.models.Kid
@@ -41,6 +44,8 @@ import ch.zemog.ki2.gui.viewmodel.kids.KidsEditViewModel
 import ch.zemog.ki2.gui.viewmodel.wdays.WDaysViewModelFactory
 import ch.zemog.ki2.gui.widget.Ki2DatePicker
 import ch.zemog.ki2.gui.widget.Ki2DropdownSelector
+import ch.zemog.ki2.gui.widget.Ki2IconButton
+import ch.zemog.ki2.gui.widget.Ki2OutlinedTextField
 import ch.zemog.ki2.gui.widget.TopBar
 import java.time.LocalDate
 import java.time.LocalTime
@@ -76,7 +81,9 @@ fun KidEditScreen(
                 FloatingActionButton(
                     modifier = Modifier.padding(bottom = 15.dp, end = 15.dp),
                     onClick = {
-                        viewModel.save()
+                        viewModel.save(onSuccess = {
+                            onBackNavClicked()
+                        })
                     },
                     backgroundColor = colorResource(R.color.app_bar_color)
                 ) {
@@ -147,20 +154,22 @@ fun KidEditForm(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            OutlinedTextField(
+            Ki2OutlinedTextField(
                 modifier = Modifier.weight(1f),
-                value = state.name,
+                initialValue = state.name,
                 onValueChange = { viewModel.updateName(it) },
-                label = { Text("First Name") }
+                placeholder = { Text(text = "First name") },
+                label = { Text(text = "First name") }
             )
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            OutlinedTextField(
+            Ki2OutlinedTextField(
                 modifier = Modifier.weight(1f),
-                value = state.lastName ?: "",
+                initialValue = state.lastName ?: "",
                 onValueChange = { viewModel.updateLastname(it) },
-                label = { Text("Last Name") }
+                placeholder = { Text(text = "Last name") },
+                label = { Text(text = "Last name") }
             )
         }
 
@@ -177,13 +186,12 @@ fun KidEditForm(
                     viewModel.updateBirthDate(birthdate.value as LocalDate)
                 }
             )
-            OutlinedTextField(
+            Ki2OutlinedTextField(
                 modifier = Modifier
                     .width(300.dp)
                     .clickable(onClick = { datePickerVisibility.value = true }),
-                value = birthdate.value.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString(),
-                onValueChange = { },
-                readOnly = true,
+                initialValue = birthdate.value.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString(),
+                readonly = true,
                 label = { Text(text = "Birthdate") }
             )
 
@@ -202,18 +210,20 @@ fun KidEditForm(
         Spacer(modifier = Modifier.height(16.dp))
 
         // Row 3: List of siblings
-        Row(horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = "Siblings")
-            IconButton(
-                onClick = {
-                    viewModel.addNewSiblingEmpty()
-                },
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Add,
-                    contentDescription = "Add a new sibling"
-                )
-            }
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text = "Siblings", style = TextStyle(fontSize = 20.sp))
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Ki2IconButton(
+                buttonColor = colorResource(R.color.app_add_color),
+                contentColor = Color.White,
+                icon = Icons.Rounded.Add,
+                onClick = { viewModel.addNewSiblingEmpty() }
+            )
         }
 
         // Display each sibling relationship
@@ -246,16 +256,12 @@ fun KidEditForm(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                IconButton(
-                    onClick = {
-                        viewModel.deleteSiblingRelationship(index)
-                    }
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Delete,
-                        contentDescription = "Delete sibling relationship"
-                    )
-                }
+                Ki2IconButton(
+                    buttonColor = colorResource(R.color.app_rem_color),
+                    contentColor = Color.White,
+                    icon = Icons.Rounded.Delete,
+                    onClick = { viewModel.deleteSiblingRelationship(index) }
+                )
             }
         }
     }
