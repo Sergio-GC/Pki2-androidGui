@@ -6,11 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -18,11 +16,17 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import ch.zemog.ki2.R
 import java.time.LocalTime
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -46,7 +50,7 @@ fun Ki2TimePicker(
         modifier = Modifier.padding(0.dp)
     ) {
         Icon(
-            imageVector = Icons.Rounded.Info,
+            painter = painterResource(R.drawable.ic_clock),
             contentDescription = "Pick a time",
             tint = if (time == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary
         )
@@ -67,11 +71,11 @@ fun Ki2TimePicker(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Info,
+                        painter = painterResource(R.drawable.ic_clock),
                         contentDescription = null
                     )
                     Spacer(modifier = Modifier.padding(4.dp))
-                    Text("Select Time")
+                    Text(stringResource(R.string.select_time))
                 }
             },
             text = {
@@ -79,7 +83,22 @@ fun Ki2TimePicker(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    TimeInput(state = timePickerState)
+                    TimeInput(
+                        state = timePickerState,
+                        colors = TimePickerDefaults.colors(
+                            timeSelectorUnselectedContainerColor = Color.Transparent,
+                            timeSelectorUnselectedContentColor = Color.Black,
+                            timeSelectorSelectedContainerColor = Color.Transparent,
+                            timeSelectorSelectedContentColor = Color.Black,
+                            containerColor = Color.Transparent,
+                            selectorColor = colorResource(R.color.app_bar_color),
+                            periodSelectorBorderColor = Color.Black,
+                            periodSelectorSelectedContainerColor = colorResource(R.color.app_bar_color),
+                            periodSelectorSelectedContentColor = Color.Black,
+                            periodSelectorUnselectedContainerColor = Color.Transparent,
+                            periodSelectorUnselectedContentColor = Color.Black
+                        )
+                    )
                 }
             },
             confirmButton = {
@@ -88,7 +107,10 @@ fun Ki2TimePicker(
                         onTimeChange(LocalTime.of(timePickerState.hour, timePickerState.minute))
                         onConfirm()
                         onVisibleChange(false)
-                    }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colorResource(R.color.app_bar_color)
+                    )
                 ) {
                     Text("OK")
                 }
@@ -97,7 +119,7 @@ fun Ki2TimePicker(
                 TextButton(
                     onClick = { onVisibleChange(false) }
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_dismiss))
                 }
             }
         )

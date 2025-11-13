@@ -1,12 +1,17 @@
 package ch.zemog.ki2.gui.widget
 
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.stringResource
+import ch.zemog.ki2.R
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -36,17 +41,28 @@ fun Ki2DatePicker(
                         ZoneId.systemDefault()).toLocalDate())
                     onConfirm()
                     onVisibleChange(false)
-                }
-            ) { Text(text = "Confirm") }
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colorResource(R.color.app_bar_color)
+                )
+            ) { Text(text = stringResource(R.string.action_confirm)) }
         },
 
         dismissButton = {
             Button( onClick = { onVisibleChange(false) } ) {
-                Text(text = "Dismiss")
+                Text(text = stringResource(R.string.action_dismiss))
             }
         },
 
     ) {
-        DatePicker(state = datePickerState)
+        DatePicker(
+            state = datePickerState,
+            colors = DatePickerDefaults.colors(
+                selectedDayContainerColor = colorResource(R.color.app_bar_color),
+                selectedDayContentColor = colorResource(R.color.white),
+                todayContentColor = colorResource(R.color.app_bar_color),
+                todayDateBorderColor = colorResource(R.color.app_bar_color)
+            )
+        )
     }
 }

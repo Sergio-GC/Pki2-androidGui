@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
@@ -18,7 +19,8 @@ fun Ki2DropdownSelector(
     defaultLabel: String,
     values: Map<Int, String>,
     selectedId: Int?,
-    onSelected: (Int) -> Unit
+    onSelected: (Int) -> Unit,
+    label: @Composable () -> Unit = {}
 ){
     val expanded = remember { mutableStateOf(false) }
     val text = values[selectedId] ?: defaultLabel
@@ -31,6 +33,7 @@ fun Ki2DropdownSelector(
         Ki2OutlinedTextField(
             initialValue = text,
             readonly = true,
+            label = label,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded.value) }
         )
 

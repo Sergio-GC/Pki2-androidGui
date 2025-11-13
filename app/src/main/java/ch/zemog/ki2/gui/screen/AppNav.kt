@@ -23,10 +23,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import ch.zemog.ki2.gui.screen.kid.KidEditScreen
+import ch.zemog.ki2.gui.screen.wday.WDayCalculationScreen
+import androidx.lifecycle.viewmodel.compose.viewModel
+import ch.zemog.ki2.gui.screen.wday.InvoiceScreen
+import ch.zemog.ki2.gui.viewmodel.SharedInvoiceViewModel
 
 @Composable
 fun AppNav(){
     val nav = rememberNavController()
+    val sharedInvoiceViewModel: SharedInvoiceViewModel = viewModel()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val navBackStackEntry by nav.currentBackStackEntryAsState()
@@ -112,6 +117,38 @@ fun AppNav(){
                         scope.launch { drawerState.open() }
                     }
                 )
+            }
+
+            composable(
+                route = Screen.CalculateWDays.route
+            ) {
+                WDayCalculationScreen(
+                    onBackNavClicked = {
+                        nav.popBackStack()
+                    },
+                    onMenuClicked = {
+                        scope.launch { drawerState.open() }
+                    },
+                    onSuccess = { summaryList ->
+                        // Store the invoice in the shared ViewModel
+                        sharedInvoiceViewModel.setSummaryList(summaryList)
+                        // Navigate to the Invoice screen
+                        nav.navigate(Screen.Invoice.route)
+                    }
+                )
+            }
+
+            composable(
+                route = Screen.Invoice.route
+            ) {
+                // Retrieve the invoice
+                val invoice = sharedInvoiceViewModel.summaryList
+
+                 InvoiceScreen(
+                     invoice = invoice,
+                     onBackNavClicked = { nav.popBackStack() },
+                     onMenuClicked = { scope.launch { drawerState.open() } }
+                 )
             }
 
             composable(

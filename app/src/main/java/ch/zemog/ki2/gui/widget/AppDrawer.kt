@@ -16,10 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Create
-import androidx.compose.material.icons.filled.Face
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,8 +26,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -44,7 +41,7 @@ import ch.zemog.ki2.gui.screen.Screen
 data class DrawerMenuItem(
     val title: String,
     val route: String,
-    val icon: ImageVector
+    val icon: Painter
 )
 
 data class LanguageOption(
@@ -69,17 +66,22 @@ fun AppDrawerContent(
         DrawerMenuItem(
             title = stringResource(Screen.Home.titleResId),
             route = Screen.Home.route,
-            icon = Icons.Default.Home
+            icon = painterResource(R.drawable.ic_home)
         ),
         DrawerMenuItem(
             title = stringResource(Screen.Kids.titleResId),
             route = Screen.Kids.route,
-            icon = Icons.Default.Face
+            icon = painterResource(R.drawable.ic_baby)
         ),
         DrawerMenuItem(
             title = stringResource(Screen.Prices.titleResId),
             route = Screen.Prices.route,
-            icon = Icons.Default.Create
+            icon = painterResource(R.drawable.ic_home)
+        ),
+        DrawerMenuItem(
+            title = stringResource(Screen.CalculateWDays.titleResId),
+            route = Screen.CalculateWDays.route,
+            icon = painterResource(R.drawable.ic_calculator)
         )
     )
 
@@ -130,8 +132,8 @@ fun AppDrawerContent(
                     NavigationDrawerItem(
                         icon = {
                             Icon(
-                                imageVector = item.icon,
-                                contentDescription = item.title
+                                painter = item.icon,
+                                contentDescription = null
                             )
                         },
                         label = {

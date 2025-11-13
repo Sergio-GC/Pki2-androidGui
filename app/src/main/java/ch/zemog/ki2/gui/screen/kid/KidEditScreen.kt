@@ -12,13 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.FloatingActionButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.DateRange
-import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,17 +24,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.zemog.ki2.R
-import ch.zemog.ki2.data.models.Kid
 import ch.zemog.ki2.di.Graph
 import ch.zemog.ki2.gui.screen.Screen
-import ch.zemog.ki2.gui.screen.wday.TimeSlotRow
 import ch.zemog.ki2.gui.ui_state.kids.KidsEditUIState
 import ch.zemog.ki2.gui.viewmodel.kids.KidsEditViewModel
 import ch.zemog.ki2.gui.viewmodel.wdays.WDaysViewModelFactory
@@ -49,9 +42,9 @@ import ch.zemog.ki2.gui.widget.Ki2IconButton
 import ch.zemog.ki2.gui.widget.Ki2OutlinedTextField
 import ch.zemog.ki2.gui.widget.TopBar
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+
 
 @Composable
 fun KidEditScreen(
@@ -94,7 +87,7 @@ fun KidEditScreen(
                     backgroundColor = colorResource(R.color.app_bar_color)
                 ) {
                     Icon(
-                        imageVector = if (id == 0) Icons.Rounded.Add else Icons.Rounded.Add,
+                        painter = if (id == 0) painterResource(R.drawable.ic_plus) else painterResource(R.drawable.ic_save),
                         contentDescription = if (id == 0) "Create" else "Save",
                         tint = Color.White
                     )
@@ -207,7 +200,7 @@ fun KidEditForm(
                 onClick = { datePickerVisibility.value = true }
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.DateRange,
+                    painter = painterResource(R.drawable.ic_calendar),
                     contentDescription = stringResource(R.string.wday_pick_date)
                 )
             }
@@ -227,7 +220,7 @@ fun KidEditForm(
             Ki2IconButton(
                 buttonColor = colorResource(R.color.app_add_color),
                 contentColor = Color.White,
-                icon = Icons.Rounded.Add,
+                icon = painterResource(R.drawable.ic_plus),
                 onClick = { viewModel.addNewSiblingEmpty() }
             )
         }
@@ -265,7 +258,7 @@ fun KidEditForm(
                 Ki2IconButton(
                     buttonColor = colorResource(R.color.app_rem_color),
                     contentColor = Color.White,
-                    icon = Icons.Rounded.Delete,
+                    icon = painterResource(R.drawable.ic_trash),
                     onClick = { viewModel.deleteSiblingRelationship(index) }
                 )
             }

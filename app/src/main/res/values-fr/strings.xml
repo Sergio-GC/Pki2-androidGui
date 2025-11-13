@@ -9,6 +9,8 @@
     <string name="screen_kid">Enfant</string>
     <string name="screen_create">Créer %s</string>
     <string name="screen_edit">Modifier %s</string>
+    <string name="screen_calculate">Calculer</string>
+    <string name="screen_invoice">Facture</string>
 
     <!-- Common Actions -->
     <string name="action_create">Créer</string>
@@ -17,13 +19,16 @@
     <string name="action_delete">Supprimer</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_confirm">Confirmer</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_dismiss">Annuler</string>
+    <string name="select_time">Insérez une heure</string>
 
     <!-- Kid Fields -->
     <string name="kid_first_name">Prénom</string>
     <string name="kid_last_name">Nom de famille</string>
     <string name="kid_birthdate">Date de naissance</string>
     <string name="kid_siblings">Frères et sœurs</string>
-    <string name="kid_select_sibling">Sélectionner un frère ou une sœur</string>
+    <string name="kid_select_sibling">Sélectionner un enfant</string>
     <string name="kid_add_sibling">Ajouter un nouveau frère ou sœur</string>
 
     <!-- WDay Fields -->
@@ -34,9 +39,19 @@
     <string name="wday_arrival">Arrivée</string>
     <string name="wday_departure">Départ</string>
 
+    <!-- Invoice -->
+    <string name="invoice_title">Facture</string>
+    <string name="invoice_date">Date</string>
+    <string name="invoice_hours">Heures</string>
+    <string name="invoice_from">de</string>
+    <string name="invoice_to">jusqu a</string>
+    <string name="invoice_siblings">Inclure freres et soeurs</string>
+
     <!-- Common Messages -->
     <string name="loading">Chargement…</string>
     <string name="error_prefix">ERREUR: %s</string>
+    <string name="kid">Enfant</string>
+    <string name="price">Prix</string>
 
     <!-- Date Formats -->
     <string name="date_format_full">EEEE d MMMM yyyy</string>

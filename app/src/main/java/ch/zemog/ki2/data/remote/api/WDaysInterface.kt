@@ -1,5 +1,7 @@
 package ch.zemog.ki2.data.remote.api
 
+import ch.zemog.ki2.data.models.InvoiceFormData
+import ch.zemog.ki2.data.models.InvoiceSummary
 import ch.zemog.ki2.data.models.Kid
 import ch.zemog.ki2.data.models.Price
 import ch.zemog.ki2.data.models.WDay
@@ -59,6 +61,10 @@ interface WDaysInterface {
 
     @GET("Price/prices")
     suspend fun getListOfPrices(): List<Price>
+
+    @POST("Wdays/invoiceSummary")
+    @Headers("Content-Type: application/json")
+    suspend fun getInvoiceSummary(@Body formData: InvoiceFormData): List<InvoiceSummary>
 }
 
 private class LocalDateAdapter: TypeAdapter<LocalDate>(){

@@ -11,10 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.FloatingActionButton
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.DateRange
-import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -33,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -68,7 +65,7 @@ fun WDaysEditScreen(
         vm.loadPrices()
     }
 
-    val title = if(id == 0) "Create ${stringResource(Screen.EditWDay.titleResId)}" else "Edit ${stringResource(Screen.EditWDay.titleResId)}"
+    val title = if(id == 0) "${stringResource(R.string.action_create)} ${stringResource(Screen.EditWDay.titleResId)}" else "${stringResource(R.string.action_edit)} ${stringResource(Screen.EditWDay.titleResId)}"
 
     Scaffold(
         topBar = { TopBar(
@@ -85,7 +82,7 @@ fun WDaysEditScreen(
                     backgroundColor = colorResource(R.color.app_bar_color)
                 ) {
                     Icon(
-                        imageVector = if (id == 0) Icons.Rounded.Add else Icons.Rounded.Add,
+                        painter = if (id == 0) painterResource(R.drawable.ic_plus) else painterResource(R.drawable.ic_save),
                         contentDescription = if (id == 0) "Create" else "Save",
                         tint = Color.White
                     )
@@ -150,6 +147,7 @@ fun WDayForm(
             )
             Ki2OutlinedTextField(
                 modifier = Modifier.width(200.dp).clickable(onClick = { datePickerVisibility.value = true }),
+                label = { Text(text = stringResource(R.string.invoice_date)) },
                 initialValue = selectedDate.value.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString(),
                 readonly = true
             )
@@ -160,7 +158,7 @@ fun WDayForm(
                 onClick = { datePickerVisibility.value = true }
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.DateRange,
+                    painter = painterResource(R.drawable.ic_calendar),
                     contentDescription = "Pick a date"
                 )
             }
@@ -177,7 +175,8 @@ fun WDayForm(
                 defaultLabel = "Please select a kiddo",
                 values = state.availableKids.filter { kid ->  !kid.isDeleted }.associate { kid -> kid.id to kid.name },
                 selectedId = state.kidId,
-                onSelected = { vm.updateKidId(it) }
+                onSelected = { vm.updateKidId(it) },
+                label = { Text(text = stringResource(R.string.kid)) }
             )
 
             Spacer(modifier = Modifier.width(16.dp))
@@ -185,8 +184,9 @@ fun WDayForm(
             Ki2DropdownSelector(
                 modifier = Modifier.weight(1f),
                 defaultLabel = "Please select a price",
-                values = state.availablePrices.filter { price ->  !price.isDeleted }.associate { price -> price.id to price.label },
+                values = state.availablePrices.filter { price ->  !price.isDeleted }.associate { price -> price.id to "${price.value} - ${price.label}" },
                 selectedId = state.priceId,
+                label = { Text(text = stringResource(R.string.price)) },
                 onSelected = { vm.updatePriceId(it) }
             )
         }
@@ -274,13 +274,13 @@ fun TimeSlotRow(
             showAddButton -> Ki2IconButton(
                 buttonColor = colorResource(R.color.app_add_color),
                 contentColor = Color.White,
-                icon = Icons.Rounded.Add,
+                icon = painterResource(R.drawable.ic_plus),
                 onClick = onAdd
             )
             showDeleteButton -> Ki2IconButton(
                 buttonColor = colorResource(R.color.app_rem_color),
                 contentColor = Color.White,
-                icon = Icons.Rounded.Delete,
+                icon = painterResource(R.drawable.ic_trash),
                 onClick = onDelete
             )
         }

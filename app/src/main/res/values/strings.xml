@@ -9,6 +9,8 @@
     <string name="screen_kid">Kid</string>
     <string name="screen_create">Create %s</string>
     <string name="screen_edit">Edit %s</string>
+    <string name="screen_calculate">Calculate</string>
+    <string name="screen_invoice">Invoice</string>
 
     <!-- Common Actions -->
     <string name="action_create">Create</string>
@@ -17,13 +19,16 @@
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_confirm">Confirm</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="select_time">Select time</string>
 
     <!-- Kid Fields -->
     <string name="kid_first_name">First name</string>
     <string name="kid_last_name">Last name</string>
     <string name="kid_birthdate">Birthdate</string>
     <string name="kid_siblings">Siblings</string>
-    <string name="kid_select_sibling">Select a sibling</string>
+    <string name="kid_select_sibling">Select a kid</string>
     <string name="kid_add_sibling">Add a new sibling</string>
 
     <!-- WDay Fields -->
@@ -34,9 +39,19 @@
     <string name="wday_arrival">Arrival</string>
     <string name="wday_departure">Departure</string>
 
+    <!-- Invoice -->
+    <string name="invoice_title">Invoice</string>
+    <string name="invoice_date">Date</string>
+    <string name="invoice_hours">Hours</string>
+    <string name="invoice_from">from</string>
+    <string name="invoice_to">to</string>
+    <string name="invoice_siblings">Include siblings</string>
+
     <!-- Common Messages -->
     <string name="loading">Loading…</string>
     <string name="error_prefix">ERROR: %s</string>
+    <string name="kid">Kid</string>
+    <string name="price">Price</string>
 
     <!-- Date Formats -->
     <string name="date_format_full">EEEE, d MMMM yyyy</string>

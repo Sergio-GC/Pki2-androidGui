@@ -1,5 +1,7 @@
 package ch.zemog.ki2.data.remote.repository.wdays
 
+import ch.zemog.ki2.data.models.InvoiceFormData
+import ch.zemog.ki2.data.models.InvoiceSummary
 import ch.zemog.ki2.data.models.Kid
 import ch.zemog.ki2.data.models.Price
 import ch.zemog.ki2.data.models.WDay
@@ -20,6 +22,8 @@ interface WDaysRepository{
     suspend fun deleteWDayById(id: Int): Result<Unit>
 
     suspend fun updateTime(wday: WDay, isArrival: Boolean): Result<Unit>
+
+    suspend fun getInvoiceSummary(formData: InvoiceFormData): Result<List<InvoiceSummary>>
 }
 
 class WDaysRepositoryImpl(
@@ -55,5 +59,9 @@ class WDaysRepositoryImpl(
 
     override suspend fun updateTime(wday: WDay, isArrival: Boolean): Result<Unit> {
         return runCatching { api.updateTime(wday, isArrival) }
+    }
+
+    override suspend fun getInvoiceSummary(formData: InvoiceFormData): Result<List<InvoiceSummary>> {
+        return runCatching { api.getInvoiceSummary(formData) }
     }
 }

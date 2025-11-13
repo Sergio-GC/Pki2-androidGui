@@ -19,9 +19,6 @@ import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.FractionalThreshold
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.SwipeToDismiss
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.rememberDismissState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,6 +36,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -91,7 +89,7 @@ fun KidsListScreen(
                 onClick = { onClick(0) }
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Add,
+                    painter = painterResource(R.drawable.ic_plus),
                     contentDescription = null,
                     tint = Color.White
                 )
@@ -156,7 +154,7 @@ fun KidsListScreen(
                                 contentAlignment = Alignment.CenterEnd
                             ){
                                 Icon(
-                                    imageVector = Icons.Default.Delete,
+                                    painter = painterResource(R.drawable.ic_trash),
                                     contentDescription = null,
                                     tint = Color.White
                                 )
