@@ -26,6 +26,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme as MaterialTheme3
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -35,7 +36,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -85,7 +85,7 @@ fun KidsListScreen(
         floatingActionButton = {
             FloatingActionButton(
                 modifier = Modifier.padding(bottom = 15.dp, end = 15.dp),
-                backgroundColor = colorResource(R.color.app_bar_color),
+                backgroundColor = MaterialTheme3.colorScheme.primary,
                 onClick = { onClick(0) }
             ) {
                 Icon(
@@ -188,7 +188,7 @@ fun KidItem(
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .clickable(onClick = { onClick(kid.id) }),
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 10.dp),
-        colors = CardDefaults.cardColors().copy(containerColor = Color(0xFFF4F4F5))
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme3.colorScheme.surface)
     ){
         Row(
             modifier = Modifier
@@ -198,7 +198,8 @@ fun KidItem(
         ){
             Text(
                 text = kid.name,
-                style = MaterialTheme.typography.h2
+                style = MaterialTheme.typography.h2,
+                color = MaterialTheme3.colorScheme.onSurface
             )
         }
     }

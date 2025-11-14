@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -42,12 +43,6 @@ data class DrawerMenuItem(
     val title: String,
     val route: String,
     val icon: Painter
-)
-
-data class LanguageOption(
-    val code: String,
-    val flagResId: Int,
-    val label: String
 )
 
 enum class Language(val code: String, val displayName: String, val flag: String) {
@@ -87,8 +82,7 @@ fun AppDrawerContent(
 
     Box(
         modifier = Modifier
-            .fillMaxHeight()
-            .fillMaxWidth(),
+            .fillMaxSize(),
         contentAlignment = Alignment.CenterEnd
     ) {
         Scaffold(
@@ -96,28 +90,27 @@ fun AppDrawerContent(
         ) { innerPadding ->
             Column(
                 modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth()
-                    .background(Color.White)
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surface)
                     .padding(innerPadding)
             ) {
                 // Drawer header
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(colorResource(R.color.app_bar_color))
+                        .background(color = MaterialTheme.colorScheme.primary)
                         .padding(16.dp)
                 ) {
                     Text(
                         text = "Ki2",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                     Text(
                         text = "Daycare Management",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.8f)
+                        color = MaterialTheme.colorScheme.onPrimary
                     )
                 }
 
@@ -139,7 +132,8 @@ fun AppDrawerContent(
                         label = {
                             Text(
                                 text = item.title,
-                                style = MaterialTheme.typography.bodyLarge
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         },
                         selected = selected,
@@ -163,13 +157,14 @@ fun AppDrawerContent(
 
                 Column(
                     modifier = Modifier
+                        .background(color = MaterialTheme.colorScheme.surfaceVariant)
                         .fillMaxWidth()
                         .padding(16.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.language_selector_title),
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
 
@@ -212,9 +207,9 @@ fun LanguageButton(
                 .clip(CircleShape)
                 .background(
                     if (isSelected) {
-                        colorResource(R.color.app_bar_color).copy(alpha = 0.2f)
+                        MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f) //colorResource(R.color.app_bar_color).copy(alpha = 0.15f)
                     } else {
-                        Color.LightGray.copy(alpha = 0.2f)
+                        Color.Transparent
                     }
                 ),
             contentAlignment = Alignment.Center
@@ -230,7 +225,7 @@ fun LanguageButton(
             text = language.displayName,
             style = MaterialTheme.typography.bodySmall,
             fontSize = 10.sp,
-            color = if (isSelected) colorResource(R.color.app_bar_color) else Color.DarkGray,
+            color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurface,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
         )
     }

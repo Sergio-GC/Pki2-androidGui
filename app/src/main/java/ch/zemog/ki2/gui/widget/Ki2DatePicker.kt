@@ -6,10 +6,11 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import ch.zemog.ki2.R
 import java.time.Instant
@@ -43,7 +44,7 @@ fun Ki2DatePicker(
                     onVisibleChange(false)
                 },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = colorResource(R.color.app_bar_color)
+                    containerColor = MaterialTheme.colorScheme.primary
                 )
             ) { Text(text = stringResource(R.string.action_confirm)) }
         },
@@ -58,10 +59,10 @@ fun Ki2DatePicker(
         DatePicker(
             state = datePickerState,
             colors = DatePickerDefaults.colors(
-                selectedDayContainerColor = colorResource(R.color.app_bar_color),
-                selectedDayContentColor = colorResource(R.color.white),
-                todayContentColor = colorResource(R.color.app_bar_color),
-                todayDateBorderColor = colorResource(R.color.app_bar_color)
+                selectedDayContainerColor = MaterialTheme.colorScheme.primary,
+                selectedDayContentColor = Color.White,
+                todayContentColor = MaterialTheme.colorScheme.primary,
+                todayDateBorderColor = MaterialTheme.colorScheme.primary
             )
         )
     }

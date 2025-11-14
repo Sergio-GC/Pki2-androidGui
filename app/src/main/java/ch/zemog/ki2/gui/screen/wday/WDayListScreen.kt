@@ -29,6 +29,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme as MaterialTheme3
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,8 +43,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -87,7 +88,7 @@ fun WDayListScreen(
         floatingActionButton = {
             FloatingActionButton(
                 modifier = Modifier.padding(bottom = 15.dp, end = 15.dp),
-                backgroundColor = colorResource(R.color.app_bar_color),
+                backgroundColor = MaterialTheme3.colorScheme.primary,
                 onClick = { onClick(0) }
             ) {
                 Icon(
@@ -132,14 +133,14 @@ fun WDayListScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                                color = colorResource(R.color.app_bar_color),
+                                color = MaterialTheme3.colorScheme.primary,
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Text(
                                     text = date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy")),
                                     modifier = Modifier.padding(12.dp),
                                     style = MaterialTheme.typography.h6,
-                                    color = Color(0xFFF8F4EC),//Color.White,
+                                    color = MaterialTheme.colors.onPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -232,12 +233,12 @@ fun WDayItem(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 8.dp, start = 8.dp, end = 8.dp)
+            .padding(bottom = 8.dp, start = 16.dp, end = 16.dp)
             .clickable{
-                onClick
+                onClick(wday.id)
             },
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 10.dp),
-        colors = CardDefaults.cardColors().copy(containerColor = Color(0xFFF4F4F5))
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme3.colorScheme.surface)
     ){
         Row(
             modifier = Modifier
@@ -247,7 +248,8 @@ fun WDayItem(
             // Left corner = arrival hour
             Pill(
                 text = wday.arrival?.format(timeFormatter),
-                onLongClick = { vm.updateTime(wday, true) }
+                onLongClick = { vm.updateTime(wday, true) },
+                onClick = { onClick(wday.id) }
             )
 
             Spacer(modifier = Modifier.width(8.dp))
@@ -283,7 +285,8 @@ fun WDayItem(
 
             Pill(
                 text = wday.departure?.format(timeFormatter),
-                onLongClick = { vm.updateTime(wday, false) }
+                onLongClick = { vm.updateTime(wday, false) },
+                onClick = { onClick(wday.id) }
             )
         }
     }
@@ -308,14 +311,14 @@ fun Pill(
             )
             .padding(horizontal = 14.dp, vertical = 10.dp),
         shape = shape,
-        color = Color(0xFFF4F4F5)
+        color = MaterialTheme3.colorScheme.surface
     ) {
         if(content != null){
             content()
         } else {
             Text(
                 text = text ?: "--",
-                style = MaterialTheme.typography.h6
+            style = MaterialTheme.typography.h6,
             )
         }
     }

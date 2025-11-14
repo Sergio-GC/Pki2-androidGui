@@ -23,7 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -84,7 +84,7 @@ fun KidEditScreen(
                             onBackNavClicked()
                         })
                     },
-                    backgroundColor = colorResource(R.color.app_bar_color)
+                    backgroundColor = MaterialTheme.colorScheme.primary
                 ) {
                     Icon(
                         painter = if (id == 0) painterResource(R.drawable.ic_plus) else painterResource(R.drawable.ic_save),
@@ -218,7 +218,7 @@ fun KidEditForm(
             Spacer(modifier = Modifier.width(16.dp))
 
             Ki2IconButton(
-                buttonColor = colorResource(R.color.app_add_color),
+                buttonColor = MaterialTheme.colorScheme.tertiary,
                 contentColor = Color.White,
                 icon = painterResource(R.drawable.ic_plus),
                 onClick = { viewModel.addNewSiblingEmpty() }
@@ -256,7 +256,7 @@ fun KidEditForm(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Ki2IconButton(
-                    buttonColor = colorResource(R.color.app_rem_color),
+                    buttonColor = MaterialTheme.colorScheme.error,
                     contentColor = Color.White,
                     icon = painterResource(R.drawable.ic_trash),
                     onClick = { viewModel.deleteSiblingRelationship(index) }

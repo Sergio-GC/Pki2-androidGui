@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -87,16 +86,16 @@ fun Ki2TimePicker(
                         state = timePickerState,
                         colors = TimePickerDefaults.colors(
                             timeSelectorUnselectedContainerColor = Color.Transparent,
-                            timeSelectorUnselectedContentColor = Color.Black,
+                            timeSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurface,
                             timeSelectorSelectedContainerColor = Color.Transparent,
-                            timeSelectorSelectedContentColor = Color.Black,
+                            timeSelectorSelectedContentColor = MaterialTheme.colorScheme.onSurface,
                             containerColor = Color.Transparent,
-                            selectorColor = colorResource(R.color.app_bar_color),
-                            periodSelectorBorderColor = Color.Black,
-                            periodSelectorSelectedContainerColor = colorResource(R.color.app_bar_color),
-                            periodSelectorSelectedContentColor = Color.Black,
+                            selectorColor = MaterialTheme.colorScheme.primary,
+                            periodSelectorBorderColor = MaterialTheme.colorScheme.outline,
+                            periodSelectorSelectedContainerColor = MaterialTheme.colorScheme.primary,
+                            periodSelectorSelectedContentColor = MaterialTheme.colorScheme.onSurface,
                             periodSelectorUnselectedContainerColor = Color.Transparent,
-                            periodSelectorUnselectedContentColor = Color.Black
+                            periodSelectorUnselectedContentColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
                 }
@@ -109,7 +108,7 @@ fun Ki2TimePicker(
                         onVisibleChange(false)
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = colorResource(R.color.app_bar_color)
+                        containerColor = MaterialTheme.colorScheme.primary
                     )
                 ) {
                     Text("OK")

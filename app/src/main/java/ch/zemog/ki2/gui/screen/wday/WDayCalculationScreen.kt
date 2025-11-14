@@ -1,5 +1,6 @@
 package ch.zemog.ki2.gui.screen.wday
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.Switch
 import androidx.compose.material.SwitchDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +25,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -66,7 +67,7 @@ fun WDayCalculationScreen(
                     onClick = {
                         vm.calculate(onSuccess)
                     },
-                    backgroundColor = colorResource(R.color.app_bar_color)
+                    backgroundColor = MaterialTheme.colorScheme.primary
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_calculator),
@@ -106,13 +107,13 @@ fun WDayCalculationForm(
     val toDatePickerVisibility = remember { mutableStateOf(false) }
 
     Card(
-        modifier = Modifier.padding(16.dp)
+        modifier = Modifier
+            .padding(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
-        Column {
+        Column(modifier = Modifier.padding(16.dp)) {
             // Row 1: Kid selector
-            Row(
-                modifier = Modifier.padding(16.dp)
-            ){
+            Row {
                 Ki2DropdownSelector(
                     defaultLabel = stringResource(R.string.wday_select_kid),
                     values = state.kidList.filter { kid ->  !kid.isDeleted }.associate { kid -> kid.id to "${kid.name} ${kid.lastName ?: ""}" },
@@ -125,7 +126,7 @@ fun WDayCalculationForm(
 
             // Row 1.5: Include siblings switch with label
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp),
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
             ){
                 Text(
@@ -139,14 +140,14 @@ fun WDayCalculationForm(
                     checked = state.includeSiblings,
                     onCheckedChange = { vm.updateIncludeSiblings(it) },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = colorResource(R.color.app_bar_color)
+                        checkedThumbColor = MaterialTheme.colorScheme.primary
                     )
                 )
             }
 
             // Rows 2 and 3 : Date selectors
             Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
             ) {
                 // Start date
                 Row(
@@ -178,7 +179,8 @@ fun WDayCalculationForm(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_calendar),
-                            contentDescription = stringResource(R.string.wday_pick_date)
+                            contentDescription = stringResource(R.string.wday_pick_date),
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -215,7 +217,8 @@ fun WDayCalculationForm(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_calendar),
-                            contentDescription = stringResource(R.string.wday_pick_date)
+                            contentDescription = stringResource(R.string.wday_pick_date),
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }

@@ -1,10 +1,12 @@
 package ch.zemog.ki2.gui.widget
 
+import androidx.compose.foundation.background
 import androidx.compose.material.DropdownMenuItem
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.ExposedDropdownMenuBox
 import androidx.compose.material.ExposedDropdownMenuDefaults
 import androidx.compose.material.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -38,11 +40,13 @@ fun Ki2DropdownSelector(
         )
 
         ExposedDropdownMenu(
+            modifier = Modifier.background(color = MaterialTheme.colorScheme.surfaceVariant),
             expanded = expanded.value,
             onDismissRequest = { expanded.value = false }
         ) {
             values.forEach { (id, name) ->
                 DropdownMenuItem (
+                    modifier = Modifier.background(color = MaterialTheme.colorScheme.surfaceVariant),
                     onClick = {
                         onSelected(id)
                         expanded.value = false

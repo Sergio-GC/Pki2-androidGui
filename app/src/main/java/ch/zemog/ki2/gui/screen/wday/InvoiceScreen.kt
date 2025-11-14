@@ -44,8 +44,10 @@ fun InvoiceScreen(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(innerPadding),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp, vertical = 32.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(16.dp)
@@ -134,19 +136,21 @@ fun InvoiceScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Color(0xFFF5F5F5))
+                        .background(MaterialTheme.colorScheme.onSurface)
                         .padding(12.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
                     Text(
                         text = "Total",
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.surface
                     )
                     Text(
                         text = "${invoice.first().totalHours}h - ${String.format("%.2f", invoice.first().totalAmount)} CHF",
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.surface
                     )
                 }
             }
