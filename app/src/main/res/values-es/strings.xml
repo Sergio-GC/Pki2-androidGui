@@ -30,6 +30,7 @@
     <string name="kid_siblings">Hermanos</string>
     <string name="kid_select_sibling">Selecciona un niño</string>
     <string name="kid_add_sibling">Añadir un nuevo hermano</string>
+    <string name="kid_selection">Seleccione un niño</string>
 
     <!-- WDay Fields -->
     <string name="wday_date">Fecha</string>
@@ -38,6 +39,7 @@
     <string name="wday_select_price">Selecciona un precio</string>
     <string name="wday_arrival">Llegada</string>
     <string name="wday_departure">Salida</string>
+    <string name="price_selection">Seleccione un precio</string>
 
     <!-- Invoice -->
     <string name="invoice_title">Factura</string>

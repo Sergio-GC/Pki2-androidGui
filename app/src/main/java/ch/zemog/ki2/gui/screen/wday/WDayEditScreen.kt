@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.FloatingActionButton
+import androidx.compose.material.Switch
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -19,6 +20,8 @@ import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,7 +56,8 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun WDaysEditScreen(
     id: Int,
-    onBackNavClicked: () -> Unit = {}
+    onBackNavClicked: () -> Unit = {},
+    onMenuClicked: () -> Unit = {}
 ){
     val vm: WDayEditViewModel = viewModel(factory = WDaysViewModelFactory{ WDayEditViewModel(Graph.wdayRepo) } )
     val state = vm.uiState
@@ -70,7 +74,8 @@ fun WDaysEditScreen(
     Scaffold(
         topBar = { TopBar(
             title = title,
-            onBackNavClicked = { onBackNavClicked() }
+            onBackNavClicked = { onBackNavClicked() },
+            onMenuClicked = { onMenuClicked() }
         ) },
         floatingActionButton = {
             if (!state.loading && (state.error == null || state.error == "")) {
@@ -106,7 +111,8 @@ fun WDaysEditScreen(
             else -> WDayForm(
                 modifier = Modifier.padding(innerPadding),
                 state = state,
-                vm = vm
+                vm = vm,
+                id = id
             )
         }
     }
@@ -116,7 +122,8 @@ fun WDaysEditScreen(
 fun WDayForm(
     modifier: Modifier,
     state: WDayEditUIState,
-    vm: WDayEditViewModel
+    vm: WDayEditViewModel,
+    id: Int
 ){
     val datePickerVisibility = remember { mutableStateOf(false) }
     val selectedDate = remember { mutableStateOf(LocalDate.now() )}
@@ -146,7 +153,7 @@ fun WDayForm(
                 }
             )
             Ki2OutlinedTextField(
-                modifier = Modifier.width(200.dp).clickable(onClick = { datePickerVisibility.value = true }),
+                modifier = Modifier.clickable(onClick = { datePickerVisibility.value = true }),
                 label = { Text(text = stringResource(R.string.invoice_date)) },
                 initialValue = selectedDate.value.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")).toString(),
                 readonly = true
@@ -166,13 +173,14 @@ fun WDayForm(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Row 2: Kid and price selectors
+        // Row 2: Kid selector and siblings switch
         Row(
-            horizontalArrangement = Arrangement.SpaceEvenly
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Ki2DropdownSelector(
                 modifier = Modifier.weight(1f),
-                defaultLabel = "Please select a kiddo",
+                defaultLabel = stringResource(R.string.kid_selection),
                 values = state.availableKids.filter { kid ->  !kid.isDeleted }.associate { kid -> kid.id to kid.name },
                 selectedId = state.kidId,
                 onSelected = { vm.updateKidId(it) },
@@ -181,9 +189,23 @@ fun WDayForm(
 
             Spacer(modifier = Modifier.width(16.dp))
 
+            // If we're in create mode, show the sibling switch, else hide it
+            if (id == 0){
+                Switch(
+                    checked = state.includeSiblings,
+                    onCheckedChange = {vm.updateIncludeSiblings(it)},
+                    enabled = state.availableKids.find { kid ->  kid.id == state.kidId }?.siblings?.isNotEmpty() ?: false,
+                    colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Row {
             Ki2DropdownSelector(
                 modifier = Modifier.weight(1f),
-                defaultLabel = "Please select a price",
+                defaultLabel = stringResource(R.string.price_selection),
                 values = state.availablePrices.filter { price ->  !price.isDeleted }.associate { price -> price.id to "${price.value} - ${price.label}" },
                 selectedId = state.priceId,
                 label = { Text(text = stringResource(R.string.price)) },
@@ -193,7 +215,7 @@ fun WDayForm(
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Row 3: Arrival and departure times
+        // Row 4: Arrival and departure times
         TimeSlotRow(
             slotIndex = 0,
             initialArrival = state.slots.getOrNull(0)?.arrival?.takeIf { it.isNotEmpty() }?.let { LocalTime.parse(it) },

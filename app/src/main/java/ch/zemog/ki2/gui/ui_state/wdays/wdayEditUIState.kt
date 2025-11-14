@@ -20,6 +20,7 @@ data class WDayEditUIState(
     val slots: SnapshotStateList<TimeSlot> = mutableStateListOf(TimeSlot()),
     val loading: Boolean = false,
     val error: String? = null,
+    val includeSiblings: Boolean = false,
     val availableKids: List<Kid> = emptyList(),
     val availablePrices: List<Price> = emptyList()
 )

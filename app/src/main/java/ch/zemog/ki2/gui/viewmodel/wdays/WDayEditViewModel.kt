@@ -89,6 +89,10 @@ class WDayEditViewModel(
         }
     }
 
+    fun updateIncludeSiblings(include: Boolean){
+        uiState = uiState.copy(includeSiblings = include)
+    }
+
     fun loadKids(){
         viewModelScope.launch {
             repo.getListOfKids().fold(
@@ -122,24 +126,30 @@ class WDayEditViewModel(
                 return@launch
             }
 
+            // Create the list of kids to create the wdays
+            var kidsList: List<Kid> = listOf(uiState.availableKids.find { kid -> kid.id == uiState.kidId }!!)
+            if (uiState.includeSiblings)
+                kidsList.first().siblings.map { kid -> kidsList = kidsList.plus(kid.toKid as Kid) }
 
+            var results: List<Result<Unit>> = emptyList()
             if(uiState.id == 0){
-                val results = uiState.slots.map { wd ->
-                    val kid = uiState.availableKids.find { kid ->  kid.id == uiState.kidId }
-                    val price = uiState.availablePrices.find { price ->  price.id == uiState.priceId }
+                uiState.slots.map { wd ->
+                    results = kidsList.map { kid ->
+                        val price = uiState.availablePrices.find { price ->  price.id == uiState.priceId }
 
-                    val wday = WDay(
-                        id = 0,
-                        date = LocalDate.parse(uiState.date!!),
-                        arrival = LocalTime.parse(wd.arrival),
-                        departure = LocalTime.parse(wd.departure),
-                        kid = kid!!,
-                        price = price!!
-                    )
+                        val wday = WDay(
+                            id = 0,
+                            date = LocalDate.parse(uiState.date!!),
+                            arrival = LocalTime.parse(wd.arrival),
+                            departure = LocalTime.parse(wd.departure),
+                            kid = kid,
+                            price = price!!
+                        )
 
-                    repo.createWDay(
-                        wday
-                    )
+                        repo.createWDay(
+                            wday
+                        )
+                    }
                 }
 
                 val ok = results.all { it.isSuccess }

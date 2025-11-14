@@ -14,8 +14,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material.FloatingActionButton
 import androidx.compose.material.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material.Switch
-import androidx.compose.material.SwitchDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Scaffold
@@ -140,7 +140,7 @@ fun WDayCalculationForm(
                     checked = state.includeSiblings,
                     onCheckedChange = { vm.updateIncludeSiblings(it) },
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = MaterialTheme.colorScheme.primary
+                        checkedTrackColor = MaterialTheme.colorScheme.primary
                     )
                 )
             }

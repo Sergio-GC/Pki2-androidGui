@@ -119,7 +119,7 @@ fun KidsListScreen(
             }
 
             else -> LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(vertical = 16.dp, horizontal = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 items(
@@ -197,8 +197,8 @@ fun KidItem(
             horizontalArrangement = Arrangement.Center
         ){
             Text(
-                text = kid.name,
-                style = MaterialTheme.typography.h2,
+                text = "${kid.name} ${kid.lastName ?: ""}",
+                style = MaterialTheme.typography.h4,
                 color = MaterialTheme3.colorScheme.onSurface
             )
         }

@@ -88,6 +88,9 @@ fun AppNav(){
                     id = id,
                     onBackNavClicked = {
                         nav.popBackStack()
+                    },
+                    onMenuClicked = {
+                        scope.launch { drawerState.open() }
                     }
                 )
             }

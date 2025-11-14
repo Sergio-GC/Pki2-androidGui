@@ -44,8 +44,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.zemog.ki2.data.models.WDay
@@ -137,7 +139,7 @@ fun WDayListScreen(
                                 shape = RoundedCornerShape(8.dp)
                             ) {
                                 Text(
-                                    text = date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy")),
+                                    text = date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy")).capitalize(locale = Locale.current),
                                     modifier = Modifier.padding(12.dp),
                                     style = MaterialTheme.typography.h6,
                                     color = MaterialTheme.colors.onPrimary,
@@ -247,6 +249,7 @@ fun WDayItem(
         ){
             // Left corner = arrival hour
             Pill(
+                modifier = Modifier.weight(1f),
                 text = wday.arrival?.format(timeFormatter),
                 onLongClick = { vm.updateTime(wday, true) },
                 onClick = { onClick(wday.id) }
@@ -254,26 +257,22 @@ fun WDayItem(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Middle = Date and kid name
+            // Middle = Kid name
             Pill(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(2f),
                 onClick = { onClick(wday.id) },
                 content = {
                     Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = wday.date.format(dateFormatter),
-                            style = MaterialTheme.typography.h5,
-                            fontWeight = FontWeight.SemiBold
-                        )
-
-                        Spacer(modifier = Modifier.height(2.dp))
-
-                        Text(
                             text = wday.kid.name,
                             style = MaterialTheme.typography.h5,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
                         )
                     }
                 }
@@ -284,6 +283,7 @@ fun WDayItem(
             // Right corner = departure hour
 
             Pill(
+                modifier = Modifier.weight(1f),
                 text = wday.departure?.format(timeFormatter),
                 onLongClick = { vm.updateTime(wday, false) },
                 onClick = { onClick(wday.id) }
@@ -308,8 +308,7 @@ fun Pill(
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick
-            )
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            ),
         shape = shape,
         color = MaterialTheme3.colorScheme.surface
     ) {
@@ -317,8 +316,10 @@ fun Pill(
             content()
         } else {
             Text(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                 text = text ?: "--",
-            style = MaterialTheme.typography.h6,
+                style = MaterialTheme.typography.h6,
+                maxLines = 1
             )
         }
     }
