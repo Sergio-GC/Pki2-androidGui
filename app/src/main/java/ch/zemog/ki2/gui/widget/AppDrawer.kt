@@ -68,11 +68,11 @@ fun AppDrawerContent(
             route = Screen.Kids.route,
             icon = painterResource(R.drawable.ic_baby)
         ),
-        DrawerMenuItem(
-            title = stringResource(Screen.Prices.titleResId),
-            route = Screen.Prices.route,
-            icon = painterResource(R.drawable.ic_home)
-        ),
+//        DrawerMenuItem(
+//            title = stringResource(Screen.Prices.titleResId),
+//            route = Screen.Prices.route,
+//            icon = painterResource(R.drawable.ic_home)
+//        ),
         DrawerMenuItem(
             title = stringResource(Screen.CalculateWDays.titleResId),
             route = Screen.CalculateWDays.route,

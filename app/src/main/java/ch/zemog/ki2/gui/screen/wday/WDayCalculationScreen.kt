@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -23,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -43,6 +45,7 @@ import ch.zemog.ki2.gui.widget.Ki2DropdownSelector
 import ch.zemog.ki2.gui.widget.Ki2OutlinedTextField
 import ch.zemog.ki2.gui.widget.TopBar
 import java.time.format.DateTimeFormatter
+import java.util.Dictionary
 
 @Composable
 fun WDayCalculationScreen(
@@ -92,8 +95,19 @@ fun WDayCalculationScreenContent(
     state: WDaysCalculationUIState
 ){
     when {
-        state.loading -> CircularProgressIndicator()
-        state.error != null -> Text(text = "ERROR: ${state.error}")
+        state.loading -> Column(
+            modifier = Modifier
+                .fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+            Text(text = stringResource(R.string.loading))
+        }
+        state.error != null -> Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) { Text(text = "ERROR: ${state.error}") }
         else -> WDayCalculationForm(vm, state)
     }
 }
@@ -105,6 +119,8 @@ fun WDayCalculationForm(
 ) {
     val fromDatePickerVisibility = remember { mutableStateOf(false) }
     val toDatePickerVisibility = remember { mutableStateOf(false) }
+    var kidsMap: Map<Int, String> = mapOf(-1 to stringResource(R.string.invoice_calc_allkids))
+    kidsMap = kidsMap.plus(state.kidList.filter { kid -> !kid.isDeleted }.associate { kid -> kid.id to "${kid.name} ${kid.lastName ?: ""}" })
 
     Card(
         modifier = Modifier
@@ -116,7 +132,7 @@ fun WDayCalculationForm(
             Row {
                 Ki2DropdownSelector(
                     defaultLabel = stringResource(R.string.wday_select_kid),
-                    values = state.kidList.filter { kid ->  !kid.isDeleted }.associate { kid -> kid.id to "${kid.name} ${kid.lastName ?: ""}" },
+                    values = kidsMap,
                     selectedId = state.kidId,
                     onSelected = { id ->
                         vm.updateKidId(id)

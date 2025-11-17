@@ -68,8 +68,12 @@ class WDayCalculationViewModel(
             )
 
             repo.getInvoiceSummary(formData = invoiceRequest).fold(
-                onSuccess = {
-                    onSuccess(it)
+                onSuccess = { invoiceList ->
+                    if (invoiceList.isEmpty()) {
+                        uiState = uiState.copy(loading = false, error = "No working days found for the selected period")
+                    } else {
+                        onSuccess(invoiceList)
+                    }
                 },
                 onFailure = {
                     uiState = uiState.copy(loading = false, error = it.message)

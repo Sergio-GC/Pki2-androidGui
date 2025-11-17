@@ -104,8 +104,8 @@ fun KidsListScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                CircularProgressIndicator()
-                Text(text = "Loading...")
+                CircularProgressIndicator(color = MaterialTheme3.colorScheme.primary)
+                Text(text = stringResource(R.string.loading))
             }
 
             state.error != null -> Column(

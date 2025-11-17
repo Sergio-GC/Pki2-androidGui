@@ -48,12 +48,15 @@
     <string name="invoice_from">de</string>
     <string name="invoice_to">jusqu a</string>
     <string name="invoice_siblings">Inclure freres et soeurs</string>
+    <string name="invoice_calc_allkids">Tous les enfants</string>
 
     <!-- Common Messages -->
     <string name="loading">Chargement…</string>
     <string name="error_prefix">ERREUR: %s</string>
     <string name="kid">Enfant</string>
     <string name="price">Prix</string>
+    <string name="wdayTimeUpdateRequest">Voulez-vous mettre à jour l\'heure de %1$s?</string>
+    <string name="irreversibleAction">Cette action est irréversible</string>
 
     <!-- Date Formats -->
     <string name="date_format_full">EEEE d MMMM yyyy</string>

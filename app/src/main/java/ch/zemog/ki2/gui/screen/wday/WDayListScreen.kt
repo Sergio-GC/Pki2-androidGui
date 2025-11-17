@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,6 +30,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme as MaterialTheme3
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -36,6 +38,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
@@ -48,6 +52,8 @@ import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.toLowerCase
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.zemog.ki2.data.models.WDay
@@ -55,6 +61,7 @@ import ch.zemog.ki2.di.Graph
 import ch.zemog.ki2.gui.screen.Screen
 import ch.zemog.ki2.gui.viewmodel.wdays.WDaysViewModel
 import ch.zemog.ki2.gui.viewmodel.wdays.WDaysViewModelFactory
+import ch.zemog.ki2.gui.widget.Ki2Popup
 import ch.zemog.ki2.gui.widget.TopBar
 import java.time.format.DateTimeFormatter
 import ch.zemog.ki2.R
@@ -103,11 +110,13 @@ fun WDayListScreen(
     ) { innerPadding ->
         when {
             state.loading -> Column(
-                modifier = Modifier.padding(innerPadding),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(color = MaterialTheme3.colorScheme.primary)
                 Text(text = stringResource(ch.zemog.ki2.R.string.loading))
             }
 
@@ -120,15 +129,22 @@ fun WDayListScreen(
             }
 
             else -> {
-                // Group wdays by date
-                val groupedWDays = state.wDays.groupBy { it.date }
+                // Group wdays by date, then by kid
+                val groupedWDays = state.wDays
+                    .groupBy { it.date }
                     .toSortedMap()
+                    .mapValues { (_, wdays) ->
+                        // Group WDays by kid within each date
+                        wdays.groupBy { it.kid.id }
+                            .values
+                            .sortedBy { it.first().kid.name }
+                    }
 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().padding(innerPadding),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    groupedWDays.forEach { (date, wdays) ->
+                    groupedWDays.forEach { (date, kidGroups) ->
                         // Date header
                         item(key = "header_$date") {
                             Surface(
@@ -148,14 +164,14 @@ fun WDayListScreen(
                             }
                         }
 
-                        // WDays for this date
+                        // WDays grouped by kid for this date
                         items(
-                            items = wdays,
-                            key = { wday -> wday.id }
-                        ) { wday ->
-                            SwipeableDismissWDayItem(
-                                wday = wday,
-                                onClick = { onClick(wday.id) },
+                            items = kidGroups,
+                            key = { wdayGroup -> "kid_${wdayGroup.first().kid.id}_$date" }
+                        ) { wdayGroup ->
+                            GroupedWDayItem(
+                                wdays = wdayGroup,
+                                onClick = onClick,
                                 vm = vm
                             )
                         }
@@ -167,6 +183,162 @@ fun WDayListScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterialApi::class)
+@Composable
+fun GroupedWDayItem(
+    wdays: List<WDay>,
+    onClick: (Int) -> Unit,
+    vm: WDaysViewModel
+) {
+    // If there's only one WDay, show the old single-item UI
+    if (wdays.size == 1) {
+        SwipeableDismissWDayItem(
+            wday = wdays.first(),
+            onClick = onClick,
+            vm = vm
+        )
+    } else {
+        // Multiple WDays for the same kid - show grouped card
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp, start = 16.dp, end = 16.dp),
+            elevation = CardDefaults.elevatedCardElevation(defaultElevation = 10.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme3.colorScheme.surface)
+        ) {
+            Column(
+                modifier = Modifier.padding(12.dp)
+            ) {
+                // Kid name header
+                Text(
+                    text = wdays.first().kid.name,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    style = MaterialTheme.typography.h6,
+                    fontWeight = FontWeight.SemiBold
+                )
+
+                // Time slots
+                wdays.sortedBy { it.arrival }.forEachIndexed { index, wday ->
+                    TimeSlotRow(
+                        wday = wday,
+                        onClick = onClick,
+                        vm = vm,
+                        showDivider = index < wdays.size - 1
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterialApi::class)
+@Composable
+fun TimeSlotRow(
+    wday: WDay,
+    onClick: (Int) -> Unit,
+    vm: WDaysViewModel,
+    showDivider: Boolean
+) {
+    val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+    // State for popup confirmation
+    val showArrivalPopup = remember { mutableStateOf(false) }
+    val showDeparturePopup = remember { mutableStateOf(false) }
+    val showDeletePopup = remember { mutableStateOf(false) }
+
+    // Confirmation popups
+    Ki2Popup(
+        visible = showArrivalPopup.value,
+        title = String.format(stringResource(R.string.wdayTimeUpdateRequest), stringResource(R.string.wday_arrival).toLowerCase(Locale.current)),
+        message = stringResource(R.string.irreversibleAction),
+        onConfirm = {
+            vm.updateTime(wday, true)
+        },
+        onDismiss = {
+            showArrivalPopup.value = false
+        }
+    )
+
+    Ki2Popup(
+        visible = showDeparturePopup.value,
+        title = String.format(stringResource(R.string.wdayTimeUpdateRequest), stringResource(R.string.wday_departure).toLowerCase(Locale.current)),
+        message = stringResource(R.string.irreversibleAction),
+        onConfirm = {
+            vm.updateTime(wday, false)
+        },
+        onDismiss = {
+            showDeparturePopup.value = false
+        }
+    )
+
+    Ki2Popup(
+        visible = showDeletePopup.value,
+        title = stringResource(R.string.action_confirm),
+        message = stringResource(R.string.irreversibleAction),
+        onConfirm = {
+            vm.deleteWDay(wday.id)
+        },
+        onDismiss = {
+            showDeletePopup.value = false
+        }
+    )
+
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            // Arrival time
+            Pill(
+                modifier = Modifier.widthIn(min = 75.dp),
+                text = wday.arrival?.format(timeFormatter),
+                onLongClick = { showArrivalPopup.value = true },
+                onClick = { onClick(wday.id) }
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Arrow or dash
+            Text(
+                text = "→",
+                style = MaterialTheme.typography.body1,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Departure time
+            Pill(
+                modifier = Modifier.widthIn(min = 75.dp),
+                text = wday.departure?.format(timeFormatter),
+                onLongClick = { showDeparturePopup.value = true },
+                onClick = { onClick(wday.id) }
+            )
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Delete button
+            IconButton(
+                onClick = { showDeletePopup.value = true }
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_trash),
+                    contentDescription = "Delete",
+                    tint = MaterialTheme3.colorScheme.error
+                )
+            }
+        }
+
+        if (showDivider) {
+            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
@@ -230,7 +402,35 @@ fun WDayItem(
     vm: WDaysViewModel
 ){
     val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-    val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyy")
+
+    // State for popup confirmation
+    val showArrivalPopup = remember { mutableStateOf(false) }
+    val showDeparturePopup = remember { mutableStateOf(false) }
+
+    // Confirmation popups
+    Ki2Popup(
+        visible = showArrivalPopup.value,
+        title = String.format(stringResource(R.string.wdayTimeUpdateRequest), stringResource(R.string.wday_arrival).toLowerCase(Locale.current)),
+        message = stringResource(R.string.irreversibleAction),
+        onConfirm = {
+            vm.updateTime(wday, true)
+        },
+        onDismiss = {
+            showArrivalPopup.value = false
+        }
+    )
+
+    Ki2Popup(
+        visible = showDeparturePopup.value,
+        title = String.format(stringResource(R.string.wdayTimeUpdateRequest), stringResource(R.string.wday_departure).toLowerCase(Locale.current)),
+        message = stringResource(R.string.irreversibleAction),
+        onConfirm = {
+            vm.updateTime(wday, false)
+        },
+        onDismiss = {
+            showDeparturePopup.value = false
+        }
+    )
 
     Card(
         modifier = Modifier
@@ -249,9 +449,9 @@ fun WDayItem(
         ){
             // Left corner = arrival hour
             Pill(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.widthIn(min = 90.dp),
                 text = wday.arrival?.format(timeFormatter),
-                onLongClick = { vm.updateTime(wday, true) },
+                onLongClick = { showArrivalPopup.value = true },
                 onClick = { onClick(wday.id) }
             )
 
@@ -259,7 +459,7 @@ fun WDayItem(
 
             // Middle = Kid name
             Pill(
-                modifier = Modifier.weight(2f),
+                modifier = Modifier.weight(1f),
                 onClick = { onClick(wday.id) },
                 content = {
                     Column(
@@ -270,7 +470,7 @@ fun WDayItem(
                     ) {
                         Text(
                             text = wday.kid.name,
-                            style = MaterialTheme.typography.h5,
+                            style = MaterialTheme.typography.h6,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1
                         )
@@ -283,9 +483,9 @@ fun WDayItem(
             // Right corner = departure hour
 
             Pill(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.widthIn(min = 90.dp),
                 text = wday.departure?.format(timeFormatter),
-                onLongClick = { vm.updateTime(wday, false) },
+                onLongClick = { showDeparturePopup.value = true },
                 onClick = { onClick(wday.id) }
             )
         }
@@ -315,12 +515,17 @@ fun Pill(
         if(content != null){
             content()
         } else {
-            Text(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                text = text ?: "--",
-                style = MaterialTheme.typography.h6,
-                maxLines = 1
-            )
+            Box(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = text ?: "--",
+                    style = MaterialTheme.typography.h6,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
         }
     }
 }

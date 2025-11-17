@@ -41,10 +41,9 @@ class WDaysViewModel(
         viewModelScope.launch {
             repo.deleteWDayById(id).fold(
                 onSuccess = {
-                    // Remove the deleted item from the UI immediately
-                    uiState = uiState.copy(
-                        wDays = uiState.wDays.filter { it.id != id }
-                    )
+                    // Refresh to ensure UI matches server state
+                    // (in case backend deleted multiple records)
+                    refresh()
                 },
                 onFailure = { uiState = uiState.copy(error = it.message) }
             )

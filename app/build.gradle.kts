@@ -12,8 +12,8 @@ android {
         applicationId = "ch.zemog.ki2"
         minSdk = 28
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.2"
+        versionCode = 10
+        versionName = "1.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

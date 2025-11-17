@@ -97,10 +97,15 @@ fun WDaysEditScreen(
     ) { innerPadding ->
         when {
             state.loading -> Column(
-                modifier = Modifier.padding(innerPadding),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
-            ) { CircularProgressIndicator() }
+            ) {
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                Text(text = stringResource(R.string.loading))
+            }
 
             state.error != null && state.error != "" -> Column(
                 modifier = Modifier.padding(innerPadding),
@@ -128,10 +133,15 @@ fun WDayForm(
     val datePickerVisibility = remember { mutableStateOf(false) }
     val selectedDate = remember { mutableStateOf(LocalDate.now() )}
 
-    // Update the date picker when the wday finished loading
-    LaunchedEffect(state.wday?.date) {
+    // Update the date picker when the wday finished loading or when state.date changes
+    LaunchedEffect(state.wday?.date, state.date) {
         state.wday?.date?.let { selectedDate.value = it }
         state.wday?.kid?.id?.let { vm.updateKidId(it) }
+
+        // For new WDays, use the date from state (which includes the remembered last date)
+        if (id == 0 && state.date != null) {
+            selectedDate.value = LocalDate.parse(state.date)
+        }
     }
 
     Column(

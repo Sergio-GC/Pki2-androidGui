@@ -21,7 +21,12 @@ import java.time.LocalTime
 class WDayEditViewModel(
     private val repo: WDaysRepository
 ): ViewModel() {
-    var uiState by mutableStateOf(WDayEditUIState(id = 0))
+    companion object {
+        // Remember the last selected date across new WDay creations
+        private var lastSelectedDate: LocalDate? = null
+    }
+
+    var uiState by mutableStateOf(WDayEditUIState(id = 0, priceId = 1))
         private set
 
     fun load(id: Int) = viewModelScope.launch {
@@ -29,7 +34,13 @@ class WDayEditViewModel(
 
         // If id is 0 --> create else --> edit
         if(id == 0){
-            uiState = uiState.copy(loading = false)
+            // Use last selected date if available, otherwise use today
+            val initialDate = lastSelectedDate ?: LocalDate.now()
+            uiState = uiState.copy(
+                loading = false,
+                priceId = 1,
+                date = initialDate.toString()
+            )
         } else {
             val response: Result<WDay> = repo.getWDayById(id)
 
@@ -68,6 +79,7 @@ class WDayEditViewModel(
     fun removeSlot(index: Int) = if(index in uiState.slots.indices) { uiState.slots.removeAt(index) } else {  }
 
     fun updateDate(date: LocalDate){
+        lastSelectedDate = date // Remember for next time
         uiState = uiState.copy(date = date.toString())
     }
     fun updateKidId(id: Int){
@@ -105,7 +117,21 @@ class WDayEditViewModel(
     fun loadPrices(){
         viewModelScope.launch {
             repo.getListOfPrices().fold(
-                onSuccess = { uiState = uiState.copy(availablePrices = it) },
+                onSuccess = { prices ->
+                    // Auto-select price if creating new WDay and there's only one option (or if current priceId is invalid)
+                    val newPriceId = if (uiState.id == 0 && prices.isNotEmpty()) {
+                        // If only one price exists, or current priceId is not in the list, select the first one
+                        if (prices.size == 1 || prices.none { it.id == uiState.priceId }) {
+                            prices.first().id
+                        } else {
+                            uiState.priceId
+                        }
+                    } else {
+                        uiState.priceId
+                    }
+
+                    uiState = uiState.copy(availablePrices = prices, priceId = newPriceId)
+                },
                 onFailure = { uiState = uiState.copy(error = it.message) }
             )
         }
