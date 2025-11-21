@@ -40,6 +40,7 @@
     <string name="wday_arrival">Arrival</string>
     <string name="wday_departure">Departure</string>
     <string name="price_selection">Please select a price</string>
+    <string name="screen_history">History</string>
 
     <!-- Invoice -->
     <string name="invoice_title">Invoice</string>

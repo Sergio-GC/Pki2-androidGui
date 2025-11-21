@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import ch.zemog.ki2.gui.screen.kid.KidEditScreen
 import ch.zemog.ki2.gui.screen.wday.WDayCalculationScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
+import ch.zemog.ki2.gui.screen.wday.HistoryView
 import ch.zemog.ki2.gui.screen.wday.InvoiceScreen
 import ch.zemog.ki2.gui.viewmodel.SharedInvoiceViewModel
 
@@ -91,6 +92,17 @@ fun AppNav(){
                     },
                     onMenuClicked = {
                         scope.launch { drawerState.open() }
+                    }
+                )
+            }
+            composable(
+                route = Screen.WDaysHistory.route
+            ) {
+                HistoryView(
+                    onBackNavClicked = { nav.popBackStack() },
+                    onMenuClicked = { scope.launch { drawerState.open() } },
+                    onClick = { id ->
+                        nav.navigate("${Screen.EditWDay.route}/$id")
                     }
                 )
             }

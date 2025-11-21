@@ -11,4 +11,5 @@ sealed class Screen(@StringRes val titleResId: Int, val route: String) {
     object Prices: Screen(titleResId = R.string.screen_prices, route = "prices")
     object CalculateWDays: Screen(titleResId = R.string.screen_calculate, route = "calculateWDays")
     object Invoice: Screen(titleResId = R.string.screen_invoice, route = "invoice")
+    object WDaysHistory: Screen(titleResId = R.string.screen_history, route = "wdhistory")
 }

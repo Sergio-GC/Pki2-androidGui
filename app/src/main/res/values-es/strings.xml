@@ -40,6 +40,7 @@
     <string name="wday_arrival">Llegada</string>
     <string name="wday_departure">Salida</string>
     <string name="price_selection">Seleccione un precio</string>
+    <string name="screen_history">Historial</string>
 
     <!-- Invoice -->
     <string name="invoice_title">Factura</string>

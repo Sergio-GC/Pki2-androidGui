@@ -9,8 +9,10 @@ import ch.zemog.ki2.data.remote.repository.wdays.WDaysRepository
 import ch.zemog.ki2.gui.ui_state.wdays.WDaysUIState
 import androidx.lifecycle.viewModelScope
 import ch.zemog.ki2.data.models.WDay
+import ch.zemog.ki2.gui.ui_state.wdays.WDaysHistoryUIState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 class WDaysViewModel(
     private val repo: WDaysRepository
@@ -21,7 +23,25 @@ class WDaysViewModel(
     var uiState by mutableStateOf(WDaysUIState())
         private set
 
-    init { refresh() }
+    var historyUiState by mutableStateOf(WDaysHistoryUIState())
+        private set
+
+    init {
+        refresh()
+        loadWDaysByDate(LocalDate.now())
+    }
+
+    fun loadWDaysByDate(date: LocalDate){
+        historyUiState = historyUiState.copy(loading = true, error = null, date = date)
+
+        // Load...
+        viewModelScope.launch {
+            repo.getWDaysByDate(date = date).fold(
+                onSuccess = { historyUiState = historyUiState.copy(loading = false, error = null, wDays = it) },
+                onFailure = { historyUiState = historyUiState.copy(loading = false, error = it.message) }
+            )
+        }
+    }
 
     fun refresh() = viewModelScope.launch(dispatcher) {
         // Set loading state
@@ -44,8 +64,12 @@ class WDaysViewModel(
                     // Refresh to ensure UI matches server state
                     // (in case backend deleted multiple records)
                     refresh()
+                    loadWDaysByDate(historyUiState.date)
                 },
-                onFailure = { uiState = uiState.copy(error = it.message) }
+                onFailure = {
+                    uiState = uiState.copy(error = it.message)
+                    historyUiState = historyUiState.copy(error = it.message)
+                }
             )
         }
     }
@@ -53,8 +77,14 @@ class WDaysViewModel(
     fun updateTime(wday: WDay, isArrival: Boolean){
         viewModelScope.launch {
             repo.updateTime(wday, isArrival).fold(
-                onSuccess = { refresh() },
-                onFailure = { uiState = uiState.copy(error = it.message) }
+                onSuccess = {
+                    refresh()
+                    loadWDaysByDate(historyUiState.date)
+                },
+                onFailure = {
+                    uiState = uiState.copy(error = it.message)
+                    historyUiState = historyUiState.copy(error = it.message)
+                }
             )
         }
     }

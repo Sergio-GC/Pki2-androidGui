@@ -38,6 +38,9 @@ interface WDaysInterface {
     @GET("wdays/wday/{id}")
     suspend fun getWDayById(@Path("id") id: Int): WDay
 
+    @GET("wdays/wdaysByDate")
+    suspend fun getWDaysByDate(@Query("date") date: String): List<WDay>
+
     @DELETE("wdays/delete/{id}")
     suspend fun deleteWDayById(@Path("id") id: Int): Unit
 

@@ -153,7 +153,7 @@ fun InvoiceScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = entry.date.format(DateTimeFormatter.ofPattern("EEEE dd MMMM")).capitalize(locale = Locale.current),
+                                text = entry.date.format(DateTimeFormatter.ofPattern("EEEE dd")).capitalize(locale = Locale.current),
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(1f)
                             )
@@ -273,7 +273,7 @@ private fun generateInvoiceHtml(
 
             invoiceItems.append("""
                 <tr>
-                    <td style='padding: 4px 8px;'>${entry.date.format(DateTimeFormatter.ofPattern("EEEE dd MMMM"))}</td>
+                    <td style='padding: 4px 8px;'>${entry.date.format(DateTimeFormatter.ofPattern("EEEE dd"))}</td>
                     <td style='padding: 4px 8px; text-align: right;'>$translatedLabel</td>
                 </tr>
             """.trimIndent())

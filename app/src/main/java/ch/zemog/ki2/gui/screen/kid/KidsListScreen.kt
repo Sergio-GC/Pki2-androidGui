@@ -139,7 +139,7 @@ fun KidsListScreen(
                     SwipeToDismiss(
                         state = dismissState,
                         background = {
-                            val isDragging = dismissState.progress.fraction > 0.1f &&
+                            val isDragging = dismissState.progress.fraction > 0.75f &&
                                     dismissState.dismissDirection != null
 
                             val color by animateColorAsState(
@@ -161,7 +161,7 @@ fun KidsListScreen(
                             }
                         },
                         directions = setOf(DismissDirection.EndToStart, DismissDirection.StartToEnd),
-                        dismissThresholds = { FractionalThreshold(0.25f) },
+                        dismissThresholds = { FractionalThreshold(0.75f) },
                         dismissContent = {
                             KidItem(
                                 vm = vm,

@@ -6,6 +6,7 @@ import ch.zemog.ki2.data.models.Kid
 import ch.zemog.ki2.data.models.Price
 import ch.zemog.ki2.data.models.WDay
 import ch.zemog.ki2.data.remote.api.WDaysInterface
+import java.time.LocalDate
 
 interface WDaysRepository{
     suspend fun getNextFewDaysWDays(): Result<List<WDay>>
@@ -24,6 +25,8 @@ interface WDaysRepository{
     suspend fun updateTime(wday: WDay, isArrival: Boolean): Result<Unit>
 
     suspend fun getInvoiceSummary(formData: InvoiceFormData): Result<List<InvoiceSummary>>
+
+    suspend fun getWDaysByDate(date: LocalDate): Result<List<WDay>>
 }
 
 class WDaysRepositoryImpl(
@@ -63,5 +66,9 @@ class WDaysRepositoryImpl(
 
     override suspend fun getInvoiceSummary(formData: InvoiceFormData): Result<List<InvoiceSummary>> {
         return runCatching { api.getInvoiceSummary(formData) }
+    }
+
+    override suspend fun getWDaysByDate(date: LocalDate): Result<List<WDay>>{
+        return runCatching { api.getWDaysByDate(date.toString()) }
     }
 }

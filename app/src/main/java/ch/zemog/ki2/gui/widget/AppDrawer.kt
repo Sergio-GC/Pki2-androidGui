@@ -74,6 +74,11 @@ fun AppDrawerContent(
 //            icon = painterResource(R.drawable.ic_home)
 //        ),
         DrawerMenuItem(
+            title = stringResource(Screen.WDaysHistory.titleResId),
+            route = Screen.WDaysHistory.route,
+            icon = painterResource(R.drawable.ic_history)
+        ),
+        DrawerMenuItem(
             title = stringResource(Screen.CalculateWDays.titleResId),
             route = Screen.CalculateWDays.route,
             icon = painterResource(R.drawable.ic_calculator)

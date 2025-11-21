@@ -350,19 +350,32 @@ fun SwipeableDismissWDayItem(
     onClick: (Int) -> Unit,
     vm: WDaysViewModel
 ) {
+    val showDeletePopup = remember { mutableStateOf(false) }
     val dismissState = rememberDismissState(
         confirmStateChange = {
             if(it == DismissValue.DismissedToEnd || it == DismissValue.DismissedToStart){
-                vm.deleteWDay(wday.id)
+                showDeletePopup.value = true;
             }
             true
+        }
+    )
+
+    Ki2Popup(
+        visible = showDeletePopup.value,
+        title = stringResource(R.string.action_confirm),
+        message = stringResource(R.string.irreversibleAction),
+        onConfirm = {
+            vm.deleteWDay(wday.id)
+        },
+        onDismiss = {
+            showDeletePopup.value = false
         }
     )
 
     SwipeToDismiss(
         state = dismissState,
         background = {
-            val isDragging = dismissState.progress.fraction > 0.1f &&
+            val isDragging = dismissState.progress.fraction > 0.75f &&
                     dismissState.dismissDirection != null
 
             val color by animateColorAsState(
@@ -384,7 +397,7 @@ fun SwipeableDismissWDayItem(
             }
         },
         directions = setOf(DismissDirection.EndToStart, DismissDirection.StartToEnd),
-        dismissThresholds = { FractionalThreshold(0.25f) },
+        dismissThresholds = { FractionalThreshold(0.75f) },
         dismissContent = {
             WDayItem(
                 wday= wday,
