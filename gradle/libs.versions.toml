@@ -1,6 +1,7 @@
 [versions]
 agp = "8.13.0"
 appcompatVersion = "1.6.1"
+capturable = "3.0.1"
 converterGson = "3.0.0"
 kotlin = "2.0.21"
 okhttp = "4.12.0"
@@ -23,6 +24,7 @@ androidx-compose-material = { module = "androidx.compose.material:material", ver
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycleRuntimeKtx" }
 androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx" }
+capturable = { module = "dev.shreyaspatil:capturable", version.ref = "capturable" }
 converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "converterGson" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

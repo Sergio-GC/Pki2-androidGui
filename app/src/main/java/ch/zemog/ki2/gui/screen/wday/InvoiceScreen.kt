@@ -24,29 +24,63 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.widget.Toast
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.intl.Locale
+import androidx.core.content.FileProvider
 import ch.zemog.ki2.R
 import ch.zemog.ki2.data.models.InvoiceSummary
 import ch.zemog.ki2.gui.widget.TopBar
+import dev.shreyaspatil.capturable.controller.rememberCaptureController
+import dev.shreyaspatil.capturable.capturable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.io.File
+import java.io.FileOutputStream
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun InvoiceScreen(
     invoice: List<InvoiceSummary>,
     onBackNavClicked: () -> Unit,
     onMenuClicked: () -> Unit
 ){
+    val startDate = invoice.minBy { it.date }.date
+    val endDate = invoice.maxBy { it.date }.date
+    var monthLabel = ""
+    if (startDate.month == endDate.month && startDate.year == endDate.year) {
+        monthLabel = startDate.format(DateTimeFormatter.ofPattern("MMMM yyyy")).capitalize(Locale.current)
+    }
+
+    val captureController = rememberCaptureController()
+
     val kidsNames = invoice.map { it.kidName }.distinct()
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
 
     Scaffold(
         topBar = { TopBar(
@@ -59,21 +93,12 @@ fun InvoiceScreen(
                 modifier = Modifier.padding(bottom = 15.dp, end = 15.dp),
                 backgroundColor = MaterialTheme.colorScheme.primary,
                 onClick = {
-                    printInvoice(
-                        context = context,
-                        invoice = invoice,
-                        invoiceTitle = context.getString(R.string.invoice_title),
-                        dateLabel = context.getString(R.string.invoice_date),
-                        hoursLabel = context.getString(R.string.invoice_hours),
-                        totalLabel = "Total",
-                        fromLabel = context.getString(R.string.invoice_from),
-                        toLabel = context.getString(R.string.invoice_to)
-                    )
+
                 }
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_printer),
-                    contentDescription = "Print",
+                    painter = painterResource(R.drawable.ic_share),
+                    contentDescription = "Share",
                     tint = Color.White
                 )
             }
@@ -101,9 +126,9 @@ fun InvoiceScreen(
 
                 // Date periods
                 Text(
-                    text = "${stringResource(R.string.invoice_date)}: ${LocalDate.now().format(
-                        DateTimeFormatter.ofPattern("dd.MM.yyyy"))}",
-                    style = MaterialTheme.typography.bodyMedium
+                    text = monthLabel,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
                 )
                 // TODO: modify api to send the period
                 // TODO: make a summary
@@ -233,6 +258,47 @@ private fun printInvoice(
     webView.loadDataWithBaseURL(null, htmlContent, "text/html", "UTF-8", null)
 }
 
+private fun generateBitmapFromHtml(context: Context, html: String, onBitmapReady: (Bitmap) -> Unit) {
+    val webView = WebView(context).apply {
+        settings.javaScriptEnabled = false
+        layoutParams = android.view.ViewGroup.LayoutParams(
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+    }
+
+    webView.webViewClient = object : WebViewClient() {
+        override fun onPageFinished(view: WebView, url: String) {
+            view.postDelayed({
+                // Measure with fixed width, unrestricted height
+                val widthSpec = android.view.View.MeasureSpec.makeMeasureSpec(
+                    800,
+                    android.view.View.MeasureSpec.EXACTLY
+                )
+                val heightSpec = android.view.View.MeasureSpec.makeMeasureSpec(
+                    0,
+                    android.view.View.MeasureSpec.UNSPECIFIED
+                )
+
+                view.measure(widthSpec, heightSpec)
+                view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+
+                val bitmap = Bitmap.createBitmap(
+                    view.measuredWidth,
+                    view.measuredHeight,
+                    Bitmap.Config.ARGB_8888
+                )
+                val canvas = android.graphics.Canvas(bitmap)
+                view.draw(canvas)
+
+                onBitmapReady(bitmap)
+            }, 500)  // Increased delay to ensure full render
+        }
+    }
+
+    webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+}
+
 private fun createWebPrintJob(context: Context, webView: WebView) {
     val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
 
@@ -246,6 +312,26 @@ private fun createWebPrintJob(context: Context, webView: WebView) {
         printAdapter,
         PrintAttributes.Builder().build()
     )
+}
+
+private fun shareBitmap(context: Context, bitmap: Bitmap){
+    val cachePath = File(context.cacheDir, "images")
+    cachePath.mkdirs()
+    val file = File(cachePath, "invoice_${System.currentTimeMillis()}.jpg")
+
+    FileOutputStream(file).use { outputStream ->
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream)
+    }
+
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+
+    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "image/jpg"
+        putExtra(Intent.EXTRA_STREAM, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+
+    context.startActivity(Intent.createChooser(shareIntent, "Share invoice"))
 }
 
 private fun generateInvoiceHtml(
