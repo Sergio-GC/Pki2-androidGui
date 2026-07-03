@@ -1,5 +1,6 @@
 package ch.zemog.ki2.data.remote.api
 
+import ch.zemog.ki2.BuildConfig
 import ch.zemog.ki2.data.models.InvoiceFormData
 import ch.zemog.ki2.data.models.InvoiceSummary
 import ch.zemog.ki2.data.models.Kid
@@ -120,6 +121,12 @@ private val loggingInterceptor = HttpLoggingInterceptor().apply {
 
 private val okHttpClient = OkHttpClient.Builder()
     .addInterceptor(loggingInterceptor)
+    .addInterceptor { chain ->
+        val request = chain.request().newBuilder()
+            .addHeader("X-API-Key", BuildConfig.API_KEY)
+            .build()
+        chain.proceed(request)
+    }
     .build()
 
 private val retrofit = Retrofit.Builder()
