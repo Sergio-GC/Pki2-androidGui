@@ -354,9 +354,14 @@ fun SwipeableDismissWDayItem(
     val dismissState = rememberDismissState(
         confirmStateChange = {
             if(it == DismissValue.DismissedToEnd || it == DismissValue.DismissedToStart){
-                showDeletePopup.value = true;
+                showDeletePopup.value = true
+                // Don't settle in the dismissed state: the row snaps back and
+                // the popup decides. Confirm deletes it (the list refreshes),
+                // Cancel leaves it where it was.
+                false
+            } else {
+                true
             }
-            true
         }
     )
 
