@@ -33,7 +33,17 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.lifecycle.viewmodel.compose.viewModel
+import ch.zemog.ki2.data.models.InvoiceFormData
+import ch.zemog.ki2.di.Graph
+import ch.zemog.ki2.gui.viewmodel.wdays.InvoiceViewModel
+import ch.zemog.ki2.gui.viewmodel.wdays.WDaysViewModelFactory
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.capitalize
@@ -51,19 +61,19 @@ import java.time.format.DateTimeFormatter
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun InvoiceScreen(
-    invoice: List<InvoiceSummary>,
+    form: InvoiceFormData,
     onBackNavClicked: () -> Unit,
     onMenuClicked: () -> Unit
 ){
-    // Date vals for checking if it's the same month
-    val startDate = invoice.minBy { it.date }.date
-    val endDate = invoice.maxBy { it.date }.date
-    var monthLabel = ""
-    if (startDate.month == endDate.month && startDate.year == endDate.year) {
-        monthLabel = startDate.format(DateTimeFormatter.ofPattern("MMMM yyyy")).capitalize(Locale.current)
-    }
+    // The screen fetches its own data from the form inputs (route arguments),
+    // so it can rebuild itself after Android kills the app in the background
+    val vm: InvoiceViewModel = viewModel(factory = WDaysViewModelFactory { InvoiceViewModel(Graph.wdayRepo) })
+    LaunchedEffect(form) { vm.load(form) }
 
-    val kidsNames = invoice.map { it.kidName }.distinct()
+    val state = vm.uiState
+    val invoice = state.invoice
+    val monthLabel = remember(invoice) { invoiceMonthLabel(invoice) }
+    val kidsNames = remember(invoice) { invoice.map { it.kidName }.distinct() }
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
@@ -74,8 +84,8 @@ fun InvoiceScreen(
             onMenuClicked = onMenuClicked
         ) },
         floatingActionButton = {
-            // Share button
-            FloatingActionButton(
+            // Share button, only when there is something to share
+            if (invoice.isNotEmpty()) FloatingActionButton(
                 modifier = Modifier.padding(bottom = 15.dp, end = 15.dp),
                 backgroundColor = MaterialTheme.colorScheme.primary,
                 onClick = {
@@ -104,13 +114,53 @@ fun InvoiceScreen(
             }
         }
     ) { innerPadding ->
-        InvoiceData(
-            modifier = Modifier.padding(innerPadding),
-            invoice = invoice,
-            kidsNames = kidsNames,
-            monthLabel = monthLabel
-        )
+        when {
+            state.loading -> InvoiceMessage(modifier = Modifier.padding(innerPadding)) {
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                Text(text = stringResource(R.string.loading))
+            }
+            state.error != null -> InvoiceMessage(modifier = Modifier.padding(innerPadding)) {
+                Text(text = stringResource(R.string.error_prefix, state.error))
+            }
+            invoice.isEmpty() -> InvoiceMessage(modifier = Modifier.padding(innerPadding)) {
+                Text(text = stringResource(R.string.invoice_empty), textAlign = TextAlign.Center)
+            }
+            else -> InvoiceData(
+                modifier = Modifier.padding(innerPadding),
+                invoice = invoice,
+                kidsNames = kidsNames,
+                monthLabel = monthLabel
+            )
+        }
     }
+}
+
+// Centered content for the loading, error and empty states
+@Composable
+private fun InvoiceMessage(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        content()
+    }
+}
+
+// "January 2026" when all lines are in the same month, empty otherwise
+@OptIn(ExperimentalComposeUiApi::class)
+private fun invoiceMonthLabel(invoice: List<InvoiceSummary>): String {
+    val startDate = invoice.minByOrNull { it.date }?.date ?: return ""
+    val endDate = invoice.maxByOrNull { it.date }?.date ?: return ""
+
+    if (startDate.month != endDate.month || startDate.year != endDate.year) return ""
+
+    return startDate.format(DateTimeFormatter.ofPattern("MMMM yyyy")).capitalize(Locale.current)
 }
 
 @Composable

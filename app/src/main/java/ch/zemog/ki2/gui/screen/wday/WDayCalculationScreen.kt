@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ch.zemog.ki2.R
 import ch.zemog.ki2.gui.screen.Screen
-import ch.zemog.ki2.data.models.InvoiceSummary
+import ch.zemog.ki2.data.models.InvoiceFormData
 import ch.zemog.ki2.di.Graph
 import ch.zemog.ki2.gui.ui_state.wdays.WDaysCalculationUIState
 import ch.zemog.ki2.gui.viewmodel.wdays.WDayCalculationViewModel
@@ -51,7 +51,7 @@ import java.util.Dictionary
 fun WDayCalculationScreen(
     onBackNavClicked: () -> Unit,
     onMenuClicked: () -> Unit,
-    onSuccess: (List<InvoiceSummary>) -> Unit
+    onCalculate: (InvoiceFormData) -> Unit
 ) {
     val vm: WDayCalculationViewModel = viewModel(factory = WDaysViewModelFactory{ WDayCalculationViewModel(Graph.wdayRepo) })
     val state = vm.uiState
@@ -68,7 +68,7 @@ fun WDayCalculationScreen(
             if(!state.loading && state.error == null){
                 FloatingActionButton(
                     onClick = {
-                        vm.calculate(onSuccess)
+                        vm.calculate(onCalculate)
                     },
                     backgroundColor = MaterialTheme.colorScheme.primary
                 ) {

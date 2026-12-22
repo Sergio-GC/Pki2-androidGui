@@ -50,6 +50,7 @@
     <string name="invoice_to">jusqu a</string>
     <string name="invoice_siblings">Inclure freres et soeurs</string>
     <string name="invoice_calc_allkids">Tous les enfants</string>
+    <string name="invoice_empty">Aucune journée de travail trouvée pour la période sélectionnée</string>
 
     <!-- Common Messages -->
     <string name="loading">Chargement…</string>

@@ -24,15 +24,14 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import ch.zemog.ki2.gui.screen.kid.KidEditScreen
 import ch.zemog.ki2.gui.screen.wday.WDayCalculationScreen
-import androidx.lifecycle.viewmodel.compose.viewModel
+import ch.zemog.ki2.data.models.InvoiceFormData
 import ch.zemog.ki2.gui.screen.wday.HistoryView
 import ch.zemog.ki2.gui.screen.wday.InvoiceScreen
-import ch.zemog.ki2.gui.viewmodel.SharedInvoiceViewModel
+import java.time.LocalDate
 
 @Composable
 fun AppNav(){
     val nav = rememberNavController()
-    val sharedInvoiceViewModel: SharedInvoiceViewModel = viewModel()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val navBackStackEntry by nav.currentBackStackEntryAsState()
@@ -144,26 +143,36 @@ fun AppNav(){
                     onMenuClicked = {
                         scope.launch { drawerState.open() }
                     },
-                    onSuccess = { summaryList ->
-                        // Store the invoice in the shared ViewModel
-                        sharedInvoiceViewModel.setSummaryList(summaryList)
-                        // Navigate to the Invoice screen
-                        nav.navigate(Screen.Invoice.route)
+                    onCalculate = { form ->
+                        // Pass the form inputs, not the result: the Invoice screen
+                        // fetches the invoice itself, so it survives process death
+                        nav.navigate(Screen.Invoice.createRoute(form))
                     }
                 )
             }
 
             composable(
-                route = Screen.Invoice.route
-            ) {
-                // Retrieve the invoice
-                val invoice = sharedInvoiceViewModel.summaryList
+                route = Screen.Invoice.routePattern,
+                arguments = listOf(
+                    navArgument(Screen.Invoice.ARG_KID_ID) { type = NavType.IntType },
+                    navArgument(Screen.Invoice.ARG_FROM) { type = NavType.StringType },
+                    navArgument(Screen.Invoice.ARG_TO) { type = NavType.StringType },
+                    navArgument(Screen.Invoice.ARG_SIBLINGS) { type = NavType.StringType }
+                )
+            ) { navBackStackEntry ->
+                val args = navBackStackEntry.arguments!!
+                val form = InvoiceFormData(
+                    kidId = args.getInt(Screen.Invoice.ARG_KID_ID),
+                    withSiblings = args.getString(Screen.Invoice.ARG_SIBLINGS)!!,
+                    periodFrom = LocalDate.parse(args.getString(Screen.Invoice.ARG_FROM)),
+                    periodTo = LocalDate.parse(args.getString(Screen.Invoice.ARG_TO))
+                )
 
-                 InvoiceScreen(
-                     invoice = invoice,
-                     onBackNavClicked = { nav.popBackStack() },
-                     onMenuClicked = { scope.launch { drawerState.open() } }
-                 )
+                InvoiceScreen(
+                    form = form,
+                    onBackNavClicked = { nav.popBackStack() },
+                    onMenuClicked = { scope.launch { drawerState.open() } }
+                )
             }
 
             composable(

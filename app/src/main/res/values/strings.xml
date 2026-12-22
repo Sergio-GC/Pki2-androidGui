@@ -50,6 +50,7 @@
     <string name="invoice_to">to</string>
     <string name="invoice_siblings">Include siblings</string>
     <string name="invoice_calc_allkids">All kids</string>
+    <string name="invoice_empty">No working days found for the selected period</string>
 
     <!-- Common Messages -->
     <string name="loading">Loading…</string>
