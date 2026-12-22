@@ -115,18 +115,23 @@ private val gson = GsonBuilder()
     .registerTypeAdapter(LocalTime::class.java, LocalTimeAdapter())
     .create()
 
+// Logs full requests and responses, for debug builds only: bodies contain
+// kids' personal data, which must not end up in a release build's logcat.
+// The API key header is masked so it never appears in the logs either.
 private val loggingInterceptor = HttpLoggingInterceptor().apply {
     level = HttpLoggingInterceptor.Level.BODY
+    redactHeader("X-API-Key")
 }
 
 private val okHttpClient = OkHttpClient.Builder()
-    .addInterceptor(loggingInterceptor)
     .addInterceptor { chain ->
         val request = chain.request().newBuilder()
             .addHeader("X-API-Key", BuildConfig.API_KEY)
             .build()
         chain.proceed(request)
     }
+    // Added last so it logs the request as actually sent
+    .apply { if (BuildConfig.DEBUG) addInterceptor(loggingInterceptor) }
     .build()
 
 private val retrofit = Retrofit.Builder()
