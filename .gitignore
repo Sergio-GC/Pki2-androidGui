@@ -71,5 +71,6 @@ google-services.json
 # Android Profiling
 *.hprof
 
-# CLAUDE context
-CLAUDE.md
+# CLAUDE context and other Markdown notes + generated html
+*.md
+*.html
